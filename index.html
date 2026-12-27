@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Lottery Inventory — Shift Calculator</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&display=swap"
@@ -46,6 +46,8 @@
 
       --font-ui: 'Outfit', sans-serif;
       --font-mono: 'DM Mono', monospace;
+      /* The phone's own number font: clear at small sizes and works offline */
+      --font-num: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     }
 
     body.theme-light {
@@ -167,10 +169,6 @@
     .theme-toggle-btn:hover {
       border-color: var(--border-md);
       transform: scale(1.05);
-    }
-
-    .hamburger-btn {
-      display: none;
     }
 
     /* ============================================================
@@ -1040,174 +1038,464 @@
     }
 
     /* ============================================================
-       MOBILE VIEW RESPONSIVENESS ADJUSTMENTS
+       PHONE LAYOUT
+       Everything fits on one screen. The table takes whatever height is
+       left and its text scales with it (cqw/cqh = % of the table area).
     ============================================================ */
-    @media (max-width: 600px) {
-      .topbar {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0 16px;
-        height: 56px;
-        gap: 10px;
-        position: sticky;
-        top: 0;
-        z-index: 110;
+    html.is-phone,
+    html.is-phone body {
+      height: auto;
+      min-height: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .phone {
+      --line: rgba(255, 255, 255, 0.13);
+      --cell: rgba(255, 255, 255, 0.045);
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 100vh;
+      height: 100dvh;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+      grid-template-areas: "top" "stats" "note" "sheet" "tools" "keys";
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+      background: var(--bg);
+    }
+
+    .theme-light .phone {
+      --line: rgba(9, 9, 11, 0.13);
+      --cell: rgba(9, 9, 11, 0.035);
+    }
+
+    .p-top {
+      grid-area: top;
+      display: flex;
+      align-items: center;
+      height: 40px;
+      padding: 0 4px 0 6px;
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      position: relative;
+      z-index: 130;
+    }
+
+    .phone .tab-bar {
+      flex: 1;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      gap: 0;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .phone .tab-item {
+      height: 32px;
+      padding: 0 2px;
+      font-size: clamp(11.5px, 3.3vw, 14px);
+      white-space: nowrap;
+    }
+
+    .menu-btn {
+      width: 40px;
+      height: 39px;
+      display: grid;
+      place-items: center;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .menu-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .p-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 125;
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    .p-menu {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      left: 0;
+      max-height: calc(100dvh - 48px);
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 14px;
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 16px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .p-menu label {
+      min-width: 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .p-menu .topbar-input {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      height: 42px;
+      margin-top: 4px;
+      font-size: 16px;
+    }
+
+    .p-menu .action-btn {
+      height: 42px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+    }
+
+    .p-menu .action-btn.danger {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .p-menu .short-only {
+      display: none;
+    }
+
+    .p-stats {
+      grid-area: stats;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 8px;
+    }
+
+    .p-stats .stat-card {
+      flex: 1;
+      min-width: 0;
+      padding-right: 8px;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .p-stat-label {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .p-stat-value,
+    .p-stat-value input {
+      color: var(--text);
+      font-family: var(--font-num);
+      font-size: 17px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .p-stat-value.main {
+      color: var(--blue);
+    }
+
+    .p-stat-value input {
+      width: calc(100% - 12px);
+      padding: 0;
+      background: transparent;
+      border: none;
+      border-bottom: 1px dashed var(--muted);
+      border-radius: 0;
+      outline: none;
+      appearance: textfield;
+      -moz-appearance: textfield;
+    }
+
+    .p-stat-value input::-webkit-inner-spin-button {
+      display: none;
+    }
+
+    .p-stats .action-btn {
+      height: 30px;
+      padding: 0 11px;
+    }
+
+    .phone .error-note {
+      grid-area: note;
+      margin: 0;
+      padding: 2px 8px;
+      max-width: none;
+      border: none;
+      border-radius: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--red);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .p-table {
+      grid-area: sheet;
+      position: relative;
+      container-type: size;
+      overflow: hidden;
+      background: var(--card);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .p-table table {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-family: var(--font-num);
+      font-variant-numeric: tabular-nums;
+      font-size: 16px;
+      font-size: clamp(15px, min(5cqw, 6.2cqh), 26px);
+      line-height: 1;
+    }
+
+    .p-table th,
+    .p-table td {
+      padding: 0 6px 0 2px;
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .p-table th:first-child,
+    .p-table td:first-child {
+      padding: 0 0 0 6px;
+      text-align: left;
+    }
+
+    .p-table th {
+      height: 20px;
+      color: var(--muted);
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-size: clamp(10px, 3.1cqw, 14px);
+      font-weight: 600;
+    }
+
+    .p-table tbody tr {
+      height: calc((100cqh - 20px) / 10);
+      border-top: 1px solid var(--line);
+    }
+
+    .p-table tbody td:first-child {
+      font-size: 0.9em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .p-table .p-cell {
+      background: var(--cell);
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 500;
+      outline: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .p-table .on td {
+      background: var(--blue-bg);
+    }
+
+    .p-table .on td:first-child {
+      color: var(--blue);
+    }
+
+    .p-table .p-cell.active {
+      background: var(--card);
+      box-shadow: inset 0 0 0 2px var(--blue);
+    }
+
+    .p-table .p-cell.is-error,
+    .p-table .is-err {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .p-table .p-total {
+      font-weight: 600;
+    }
+
+    .p-table .p-value {
+      color: var(--muted);
+    }
+
+    .p-table .p-sum {
+      background: var(--inner-box);
+      border-top: 2px solid var(--muted);
+      font-weight: 700;
+    }
+
+    .p-table .p-sum td:first-child {
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 0.85em;
+    }
+
+    .p-table .p-sum .p-value {
+      color: var(--blue);
+    }
+
+    .p-cards,
+    .p-history {
+      grid-area: sheet;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .p-history {
+      grid-row: 2 / -1;
+      padding: 12px 10px max(16px, env(safe-area-inset-bottom));
+    }
+
+    .p-cards .inv-cards-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      margin: 0;
+    }
+
+    .p-cards .denom-card {
+      padding: 12px;
+    }
+
+    .p-tools {
+      grid-area: tools;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 4px 6px 0;
+    }
+
+    .p-tools .action-btn {
+      height: 28px;
+      padding: 0;
+      border-radius: 8px;
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--text);
+    }
+
+    .phone .keypad-wrapper {
+      grid-area: keys;
+      position: static;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-areas:
+        "k1 k2 k3 del"
+        "k4 k5 k6 clr"
+        "k7 k8 k9 next"
+        "k0 k0 k0 next";
+      grid-auto-rows: 42px;
+      grid-auto-rows: clamp(38px, 7dvh, 60px);
+      gap: 4px;
+      padding: 4px 6px max(6px, env(safe-area-inset-bottom));
+      background: transparent;
+      border: none;
+      box-shadow: none;
+    }
+
+    .phone .key-btn {
+      height: auto;
+      padding: 0;
+      border-radius: 10px;
+      font-family: var(--font-num);
+      font-size: 22px;
+      font-weight: 500;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .phone .key-btn.word {
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .phone .key-btn.next-btn {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .phone .toast {
+      top: calc(env(safe-area-inset-top) + 48px);
+    }
+
+    /* Very short phones: two rows of keys, extra actions move to the menu */
+    @media (max-height: 551px) and (orientation: portrait) {
+      .p-tools {
+        display: none;
       }
-      .hamburger-btn {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: var(--inner-box);
-        border: 1px solid var(--border);
-        color: var(--text);
-        padding: 8px;
-        cursor: pointer;
-        border-radius: var(--radius-sm);
-        transition: all 0.2s ease;
+      .p-menu .short-only {
+        display: block;
       }
-      .hamburger-btn:active {
-        background: var(--border-md);
+      .phone .keypad-wrapper {
+        grid-template-columns: repeat(7, 1fr);
+        grid-template-areas:
+          "k1 k2 k3 k4 k5 del next"
+          "k6 k7 k8 k9 k0 clr next";
+        grid-auto-rows: 42px;
       }
-      .topbar-meta {
-        display: none !important;
-      }
-      .topbar-meta.mobile-show {
-        display: flex !important;
-        flex-direction: column;
-        align-items: stretch;
-        width: 100%;
-        position: absolute;
-        top: 100%;
-        left: 0;
-        background: var(--card);
-        border-bottom: 1.5px solid var(--border-md);
-        padding: 16px;
-        gap: 12px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-        z-index: 100;
-      }
-      .topbar-meta .view-toggle {
-        width: 100%;
-        display: flex;
-      }
-      .topbar-meta .view-toggle .toggle-btn {
-        flex: 1;
-        text-align: center;
-      }
-      .topbar-input {
-        flex: 1;
-        width: auto !important;
-      }
-      .container {
-        padding: 16px 8px 290px 8px;
-      }
-      /* Table mobile adjustments to fit exactly on screen */
-      .table-wrapper {
-        margin-bottom: 16px;
-        border-radius: var(--radius-md);
-        max-width: 100%;
-      }
-      .inv-table th {
-        padding: 10px 3px;
-        font-size: 11px;
-        white-space: normal;
-        line-height: 1.1;
-        word-break: normal;
-      }
-      .inv-table td {
-        padding: 4px 2px;
-      }
-      .inv-table .total-cell {
-        padding: 10px 6px 10px 2px;
-        font-size: 12px;
-      }
-      .inv-table .value-head,
-      .inv-table .total-value {
-        padding-right: 4px;
-      }
-      .cell-price {
-        width: 35px !important;
-        font-size: 12px;
-        padding-left: 4px !important;
-      }
-      .cell-input {
-        width: 48px !important;
-        padding: 6px 4px;
+      .phone .key-btn.word,
+      .phone .key-btn.next-btn {
         font-size: 13px;
       }
-      .cell-result {
-        width: 44px !important;
-        font-size: 12px;
+    }
+
+    /* Phone on its side: table on the left, keys on the right */
+    @media (orientation: landscape) {
+      .phone {
+        grid-template-columns: minmax(0, 1fr) clamp(220px, 34vw, 300px);
+        grid-template-rows: auto auto auto auto minmax(0, 1fr);
+        grid-template-areas:
+          "top top"
+          "sheet stats"
+          "sheet note"
+          "sheet tools"
+          "sheet keys";
       }
-      .cell-value {
-        width: 65px !important;
-        font-size: 12px;
-        padding-right: 4px !important;
+      .p-top {
+        height: 36px;
       }
-      /* Card View mobile adjustments to fit exactly on screen */
-      .inv-cards-grid {
-        grid-template-columns: 1fr;
-        gap: 12px;
-        margin-bottom: 16px;
+      .menu-btn {
+        height: 35px;
       }
-      .denom-card {
-        padding: 14px;
+      .p-stats {
+        gap: 2px;
       }
-      .card-price {
-        font-size: 16px !important;
+      .p-stats .action-btn {
+        padding: 0 8px;
+        font-size: 11px;
       }
-      .card-result-pill {
-        padding: 3px 8px;
-        font-size: 10px;
-      }
-      .card-field {
-        padding: 8px 12px;
-      }
-      .card-label {
-        font-size: 12px;
-      }
-      .card-input {
+      .p-stat-value,
+      .p-stat-value input {
         font-size: 14px;
       }
-      .keypad-wrapper {
-        padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+      .p-history {
+        grid-column: 1 / -1;
       }
-      .key-btn {
-        height: 42px;
-        font-size: 18px;
-      }
-      .key-btn.next-btn {
-        font-size: 13px;
-      }
-      .tab-bar {
-        margin: 0 0 16px 0;
-        position: sticky;
-        top: 56px;
-        z-index: 100;
-        background: var(--card);
-        border-radius: 0;
-        border-left: none;
-        border-right: none;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-        padding: 6px 12px;
-      }
-      .tab-item {
-        padding: 8px 2px;
-        font-size: 12px;
-      }
-      .stat-card {
-        padding: 10px 12px !important;
-        min-width: 130px !important;
-        flex: 1 !important;
-      }
-      .stat-card > div:last-child,
-      .stat-card span,
-      .stat-card input {
-        font-size: 18px !important;
-      }
-      .stats-container {
-        gap: 8px !important;
+      .phone .keypad-wrapper {
+        grid-auto-rows: minmax(0, 1fr);
       }
     }
 
@@ -1238,12 +1526,49 @@
       .tab-bar,
       .keypad-wrapper,
       .report-actions,
+      .p-top,
+      .p-stats,
+      .p-tools,
+      .p-backdrop,
       .toast,
       #error-console {
         display: none !important;
       }
       .print-header {
         display: block;
+      }
+      html.is-phone body {
+        overflow: visible;
+      }
+      .phone {
+        --line: #999999;
+        --cell: #ffffff;
+        position: static;
+        display: block;
+        height: auto;
+      }
+      .phone .keypad-wrapper {
+        display: none !important;
+      }
+      .p-table {
+        container-type: normal;
+        overflow: visible;
+      }
+      .p-table table {
+        position: static;
+        height: auto;
+        font-size: 16px;
+      }
+      .p-table th,
+      .p-table td {
+        height: 32px;
+        font-size: inherit;
+      }
+      .p-table .p-cell.active {
+        box-shadow: none;
+      }
+      .p-cards {
+        overflow: visible;
       }
       .container {
         max-width: none;
@@ -1456,7 +1781,6 @@
 
     /* ── Components: Header ────────────────────────────────────── */
     function Header({ meta, setMeta, theme, toggleTheme, viewMode, setViewMode }) {
-      const [menuOpen, setMenuOpen] = useState(false);
       const isDark = theme === 'dark';
       return html`
         <header class="topbar">
@@ -1476,23 +1800,10 @@
             </button>
           </div>
           
-          <button 
-            class="hamburger-btn" 
-            aria-label="Toggle settings menu" 
-            aria-expanded=${menuOpen} 
-            onClick=${() => setMenuOpen(!menuOpen)}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px;">
-              ${menuOpen 
-                ? html`<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>` 
-                : html`<line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>`
-              }
-            </svg>
-          </button>
-
-          <div class=${`topbar-meta ${menuOpen ? 'mobile-show' : ''}`}>
+          <div class="topbar-meta">
             <div class="view-toggle" role="tablist" style="margin-right: 4px;">
-              <button role="tab" aria-selected=${viewMode === 'table'} class=${`toggle-btn ${viewMode === 'table' ? 'active' : ''}`} onClick=${() => { setViewMode('table'); setMenuOpen(false); }}>Table</button>
-              <button role="tab" aria-selected=${viewMode === 'card'} class=${`toggle-btn ${viewMode === 'card' ? 'active' : ''}`} onClick=${() => { setViewMode('card'); setMenuOpen(false); }}>Card</button>
+              <button role="tab" aria-selected=${viewMode === 'table'} class=${`toggle-btn ${viewMode === 'table' ? 'active' : ''}`} onClick=${() => { setViewMode('table'); }}>Table</button>
+              <button role="tab" aria-selected=${viewMode === 'card'} class=${`toggle-btn ${viewMode === 'card' ? 'active' : ''}`} onClick=${() => { setViewMode('card'); }}>Card</button>
             </div>
             <input 
               class="topbar-input" type="date" 
@@ -1716,6 +2027,135 @@
       `;
     }
 
+    /* ── Phone layout ──────────────────────────────────────────── */
+    const PHONE_QUERY = '(max-width: 600px), (max-height: 500px) and (orientation: landscape)';
+    function useMedia(query) {
+      const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
+      useEffect(() => {
+        const list = window.matchMedia(query);
+        const update = () => setMatches(list.matches);
+        update();
+        list.addEventListener('change', update);
+        return () => list.removeEventListener('change', update);
+      }, [query]);
+      return matches;
+    }
+
+    // Shrinks a number only when it has more characters than its column can hold
+    const fitText = (text, max) => {
+      const length = String(text).length;
+      return length > max ? `font-size: ${(max / length).toFixed(2)}em` : '';
+    };
+    const shortMoney = n => '$' + n.toLocaleString(undefined, { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+
+    // Column widths (%) and how many characters fit in each at full text size
+    const PHONE_COLS = {
+      shift: { widths: [14, 14.5, 17, 14.5, 16, 24], input: 3.7, total: 4, value: 7 },
+      single: { widths: [24, 36, 40], input: 10, value: 12 },
+    };
+
+    function PhoneTable({ sheet, fields, isFloat, isSales, activeDenom, activeField, totals, onCellTap }) {
+      const isShift = !isFloat && !isSales;
+      const cols = isShift ? PHONE_COLS.shift : PHONE_COLS.single;
+      const sums = [totals.totalInput1, totals.totalInput2, totals.totalInput3].slice(0, fields.length);
+      return html`
+        <div class="p-table">
+          <table aria-label="Lottery inventory">
+            <colgroup>${cols.widths.map(w => html`<col style=${`width: ${w}%`} />`)}</colgroup>
+            <thead>
+              <tr>
+                <th scope="col">Price</th>
+                ${fields.map(f => html`<th scope="col">${f.label}</th>`)}
+                ${isShift ? html`<th scope="col">Total</th>` : null}
+                <th scope="col">Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${DENOMS.map(d => {
+                const row = sheet[d] || {};
+                const used = hasNumbers({ [d]: row });
+                const r = calcRow(d, row, isFloat, isSales);
+                const isError = !!r?.isError;
+                const total = !used ? '' : isError ? 'ERR' : r.closing;
+                const value = !used || !r ? '' : isError ? '' : shortMoney(r.value);
+                return html`
+                  <tr key=${d} class=${activeDenom === d ? 'on' : ''}>
+                    <td>$${d}</td>
+                    ${fields.map(f => {
+                      const isActive = activeDenom === d && activeField === f.key;
+                      const text = row[f.key] ?? '';
+                      return html`
+                        <td
+                          class=${'p-cell' + (isActive ? ' active' : '') + (isError && f.key === 'sold' ? ' is-error' : '')}
+                          tabIndex="0"
+                          aria-label=${`${f.label} for $${d}: ${text || 0}`}
+                          onClick=${() => onCellTap(d, f.key)}
+                          onFocus=${() => onCellTap(d, f.key)}><span style=${fitText(text, cols.input)}>${text}</span></td>
+                      `;
+                    })}
+                    ${isShift ? html`<td class=${'p-total' + (isError ? ' is-err' : '')}><span style=${fitText(total, cols.total)}>${total}</span></td>` : null}
+                    <td class="p-value"><span style=${fitText(value, cols.value)}>${value}</span></td>
+                  </tr>
+                `;
+              })}
+              <tr class="p-sum">
+                <td>Total</td>
+                ${sums.map(n => html`<td><span style=${fitText(n, cols.input)}>${n}</span></td>`)}
+                ${isShift ? html`<td><span style=${fitText(totals.totalClosing, cols.total)}>${totals.totalClosing}</span></td>` : null}
+                <td class="p-value"><span style=${fitText(shortMoney(totals.totalVal), cols.value)}>${shortMoney(totals.totalVal)}</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function PhoneKeypad({ onKeyPress, onNext }) {
+      return html`
+        <div class="keypad-wrapper">
+          ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(k => html`<button class="key-btn" style=${`grid-area: k${k}`} onClick=${() => onKeyPress(k)}>${k}</button>`)}
+          <button class="key-btn word" style="grid-area: del" aria-label="Delete last digit" onClick=${() => onKeyPress('del')}>del</button>
+          <button class="key-btn word" style="grid-area: clr" aria-label="Clear cell" onClick=${() => onKeyPress('clr')}>clr</button>
+          <button class="key-btn next-btn" style="grid-area: next" onClick=${onNext}>Next</button>
+        </div>
+      `;
+    }
+
+    function PhoneTop({ activeTab, setActiveTab, meta, setMeta, theme, toggleTheme, viewMode, setViewMode, actions }) {
+      const [open, setOpen] = useState(false);
+      const run = action => () => { setOpen(false); action(); };
+      const isHistory = activeTab === 'history';
+      return html`
+        ${open ? html`<div class="p-backdrop" onClick=${() => setOpen(false)}></div>` : null}
+        <header class="p-top">
+          <${TabBar} activeTab=${activeTab} setActiveTab=${id => { setOpen(false); setActiveTab(id); }} />
+          <button class="menu-btn" aria-label="Menu" aria-expanded=${open ? 'true' : 'false'} onClick=${() => setOpen(!open)}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              ${open ? html`<path d="M6 6l12 12M18 6L6 18" />` : html`<path d="M4 6h16M4 12h16M4 18h16" />`}
+            </svg>
+          </button>
+          ${open ? html`
+            <div class="p-menu">
+              <label>Date
+                <input class="topbar-input" type="date" aria-label="Shift date" value=${meta.date || ''} onInput=${e => setMeta({ ...meta, date: e.target.value })} />
+              </label>
+              <label>Cashier
+                <input class="topbar-input" type="text" placeholder="Name" autocomplete="off" aria-label="Cashier name" value=${meta.cashier || ''} onInput=${e => setMeta({ ...meta, cashier: e.target.value })} />
+              </label>
+              ${!isHistory ? html`
+                <button class="action-btn short-only" onClick=${run(actions.save)}>Save Shift</button>
+                <button class="action-btn short-only" onClick=${run(actions.exportCSV)}>Export CSV</button>
+                <button class="action-btn short-only" onClick=${run(actions.print)}>Print PDF</button>
+                <button class="action-btn" onClick=${run(() => setViewMode(viewMode === 'table' ? 'card' : 'table'))}>${viewMode === 'table' ? 'Card view' : 'Table view'}</button>
+              ` : null}
+              <button class="action-btn" onClick=${run(toggleTheme)}>${theme === 'dark' ? 'Light theme' : 'Dark theme'}</button>
+              ${!isHistory ? html`<button class="action-btn danger" onClick=${run(actions.reset)}>Reset All</button>` : null}
+            </div>
+          ` : null}
+        </header>
+      `;
+    }
+
     /* ── Main Application ──────────────────────────────────────── */
     function App() {
       const [activeTab, setActiveTab] = useState(() => localStorage.getItem(LS_TAB) || 'shift');
@@ -1808,7 +2248,7 @@
       useEffect(() => {
         if (!focusActiveCell.current) return;
         focusActiveCell.current = false;
-        const cell = document.querySelector('.cell-input.active, .card-field.active');
+        const cell = document.querySelector('.cell-input.active, .p-cell.active, .card-field.active');
         if (!cell) return;
         cell.focus({ preventScroll: true });
         cell.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -1978,9 +2418,73 @@
       };
 
       const handleExport = () => exportCSV(currentState, meta, activeTab, currentFields, manualSales);
-      const handlePrint = () => window.print();
+      // Let an open menu close before the page is printed
+      const handlePrint = () => setTimeout(() => window.print(), 50);
+
+      const isPhone = useMedia(PHONE_QUERY);
+      useEffect(() => { document.documentElement.classList.toggle('is-phone', isPhone); }, [isPhone]);
 
       const toastView = toast ? html`<div class="toast" role="status">${toast}</div>` : null;
+
+      const printHeader = html`
+        <div class="print-header">
+          <h1>Lottery Inventory: ${TAB_NAMES[activeTab]}</h1>
+          <p>Date: ${formatDate(meta.date) || '________________'}</p>
+          <p>Cashier: ${meta.cashier || '________________'}</p>
+        </div>
+      `;
+
+      if (isPhone) {
+        const actions = { save: handleSave, exportCSV: handleExport, print: handlePrint, reset: handleClearAll };
+        const errorNote = errorPrices.length > 0
+          ? html`<div class="error-note" role="status">${errorPrices.join(', ')} below zero, not in totals</div>` : null;
+        const salesHint = shortMoney(calculatedSalesTotal).slice(1);
+        const firstLabel = isSales ? 'Prev day total' : isFloat ? 'Float value' : 'Shift value';
+        return html`
+          <div class="phone">
+            <${PhoneTop} activeTab=${activeTab} setActiveTab=${setActiveTab} meta=${meta} setMeta=${setMeta}
+              theme=${theme} toggleTheme=${toggleTheme} viewMode=${viewMode} setViewMode=${setViewMode} actions=${actions} />
+            ${toastView}
+            ${isHistory ? html`
+              <main class="p-history"><${HistoryView} history=${history} onCopy=${entry => copyToStock(entry, false)} /></main>
+            ` : html`
+              ${printHeader}
+              <div class="p-stats">
+                <div class="stat-card">
+                  <div class="p-stat-label">${firstLabel}</div>
+                  <div class="p-stat-value main"><span style=${fitText(shortMoney(totalValue), 9)}>${shortMoney(totalValue)}</span></div>
+                </div>
+                <div class="stat-card">
+                  <div class="p-stat-label">${isSales ? 'Total sales' : 'Safe count'}</div>
+                  ${isSales
+                    ? html`<div class="p-stat-value">$<input type="number" step="0.01" inputmode="decimal" placeholder=${salesHint} value=${manualSales} onInput=${e => setManualSales(e.target.value)} aria-label="Manual Total Sales input" /></div>`
+                    : html`<div class="p-stat-value"><span style=${fitText(shortMoney(shiftTotal), 9)}>${shortMoney(shiftTotal)}</span></div>`}
+                </div>
+                ${activeTab === 'shift' ? html`<button class="action-btn primary" onClick=${handleCopyPrevDay}>Copy Prev Day</button>` : null}
+              </div>
+              ${errorNote}
+              ${viewMode === 'table' ? html`
+                <${PhoneTable} sheet=${currentState} fields=${currentFields} isFloat=${isFloat} isSales=${isSales}
+                  activeDenom=${DENOMS[activeDenomIdx]} activeField=${activeField} totals=${totalsRow} onCellTap=${handleCellTap} />
+              ` : html`
+                <div class="p-cards"><div class="inv-cards-grid">
+                  ${DENOMS.map((d, idx) => html`
+                    <${InventoryCard} key=${d} denom=${d} rowState=${currentState[d]} activeField=${activeField}
+                      focusedFieldKey=${activeDenomIdx === idx ? activeField : null}
+                      isFloat=${isFloat} isSales=${isSales} fields=${currentFields} onCellTap=${handleCellTap} />
+                  `)}
+                </div></div>
+              `}
+              <div class="p-tools">
+                <button class="action-btn" onClick=${handleSave}>Save Shift</button>
+                <button class="action-btn" onClick=${handleExport}>Export CSV</button>
+                <button class="action-btn" onClick=${handlePrint}>Print PDF</button>
+              </div>
+              <${PhoneKeypad} onKeyPress=${onKeypadPress} onNext=${onKeypadNext} />
+            `}
+          </div>
+        `;
+      }
 
       if (isHistory) {
         return html`
@@ -2000,13 +2504,9 @@
         ${toastView}
 
         <main class="container" style="padding-top: 0;">
-          <div class="print-header">
-            <h1>Lottery Inventory: ${TAB_NAMES[activeTab]}</h1>
-            <p>Date: ${formatDate(meta.date) || '________________'}</p>
-            <p>Cashier: ${meta.cashier || '________________'}</p>
-          </div>
+          ${printHeader}
 
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 32px; width: 100%;">
+          <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin-bottom: 24px;">
             <div class="stats-container" style="display: flex; gap: 16px; flex-wrap: wrap; flex: 1;">
               <div class="stat-card" style="background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px 24px; min-width: 200px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);">
                 <div style="font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">

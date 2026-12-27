@@ -25,7 +25,8 @@ A modern, mobile-friendly web application for lottery retailers to calculate and
 
 ### 📱 Responsive Design
 - **Desktop**: Full table view with complete data visibility
-- **Mobile**: Card-based carousel view for easy one-handed input
+- **Phone**: The whole table, totals and keypad fit on one screen with no scrolling, from 320px wide up, upright or sideways. Text and rows grow to fill the space.
+- **Phone menu (☰)**: Date, cashier, card view, theme and Reset All. On very short screens it also holds Save, Export and Print.
 - Virtual numeric keypad optimized for data entry
 - Smooth transitions between denominations
 
