@@ -1,7 +1,8 @@
 // Keeps the calculator usable without internet.
 // Online: always fetches the latest version. Offline: serves the saved copy.
-const CACHE = 'lotto-v1';
-const FILES = ['./', './lib/preact.umd.js', './lib/preact-hooks.umd.js', './lib/htm.umd.js'];
+const CACHE = 'lotto-v2';
+const FILES = ['./', './lib/preact.umd.js', './lib/preact-hooks.umd.js', './lib/htm.umd.js',
+  './terms.html', './favicon.ico', './icons/favicon.svg', './icons/apple-touch-icon.png', './manifest.webmanifest'];
 
 self.addEventListener('install', event => {
   event.waitUntil(

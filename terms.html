@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Terms of Use — Lottery Inventory</title>
+  <meta name="description" content="Terms of use for the Lottery Inventory shift calculator, a project of Arvostra." />
+  <link rel="icon" href="favicon.ico" sizes="48x48" />
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="theme-color" content="#09090b" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #09090b; --card: #18181b; --border: rgba(255, 255, 255, 0.08);
+      --text: #f4f4f5; --muted: #a1a1aa; --blue: #60a5fa;
+    }
+    body.theme-light {
+      --bg: #f4f4f5; --card: #ffffff; --border: rgba(0, 0, 0, 0.08);
+      --text: #18181b; --muted: #52525b; --blue: #2563eb;
+    }
+    body {
+      background: var(--bg); color: var(--text);
+      font: 16px/1.65 'Outfit', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      padding: max(24px, env(safe-area-inset-top)) 16px max(40px, env(safe-area-inset-bottom));
+    }
+    main { max-width: 720px; margin: 0 auto; }
+    .back { display: inline-block; margin-bottom: 20px; color: var(--blue); text-decoration: none; font-weight: 600; }
+    .back:hover { text-decoration: underline; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px 24px; }
+    h1 { font-size: 1.6rem; line-height: 1.25; margin-bottom: 4px; }
+    .updated { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+    h2 { font-size: 1.05rem; margin: 26px 0 6px; }
+    p, li { color: var(--text); }
+    ul { padding-left: 1.3em; margin: 6px 0; }
+    li { margin: 3px 0; }
+    a { color: var(--blue); }
+    .summary { border-left: 3px solid var(--blue); padding: 10px 14px; background: rgba(96, 165, 250, 0.08); border-radius: 0 10px 10px 0; }
+    footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 20px; }
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      .card { border: 0; padding: 0; }
+      .back { display: none; }
+      a { color: #000; }
+    }
+  </style>
+</head>
+
+<body>
+  <script>if (localStorage.getItem('lotto_v2_theme') === 'light') document.body.className = 'theme-light';</script>
+  <main>
+    <a class="back" href="./">← Back to the calculator</a>
+    <article class="card">
+      <h1>Terms of Use</h1>
+      <p class="updated">Lottery Inventory — Shift Calculator · Last updated December 27, 2026</p>
+
+      <p class="summary">In short: you may use this calculator for free to count your own store's lottery
+        tickets. You may not sell it, copy it, rebrand it or reuse its code without written permission from Arvostra.</p>
+
+      <h2>1. Who we are</h2>
+      <p>The Lottery Inventory shift calculator at lotto.arvostra.com (the "App") is a project of
+        <a href="https://arvostra.com">Arvostra</a> ("Arvostra", "we", "us"). By using the App, you agree to these terms.
+        If you do not agree, please do not use it.</p>
+
+      <h2>2. What you may do</h2>
+      <p>You may use the App free of charge to record and calculate lottery ticket inventory, float and sales for
+        your own store or workplace, and to print or export your own results.</p>
+
+      <h2>3. What you may not do</h2>
+      <p>Without our written permission, you may not:</p>
+      <ul>
+        <li>sell, resell, rent, lease or charge anyone for the App or access to it;</li>
+        <li>copy, host, mirror or redistribute the App or its code, in whole or in part;</li>
+        <li>modify, rebrand or present the App as your own, or remove Arvostra's name or notices;</li>
+        <li>use the App's code, design or content in another product or service, commercial or not;</li>
+        <li>use the App for anything unlawful, or try to disrupt or break it.</li>
+      </ul>
+      <p>Seeing the code in your browser or in a public code repository does not give you permission to reuse it.</p>
+
+      <h2>4. Ownership</h2>
+      <p>The App, its code, design and name are owned by Arvostra. All rights reserved. The App includes the
+        open-source libraries Preact and htm, which remain under their own MIT licenses.</p>
+
+      <h2>5. Your data</h2>
+      <p>Everything you enter is saved only in your own browser on your own device. We do not collect, receive,
+        sell or share your entries, and there is no account. Because of this:</p>
+      <ul>
+        <li>your data does not move between devices, browsers or web addresses;</li>
+        <li>clearing your browser data, or using private browsing, deletes it;</li>
+        <li>saved shifts are removed automatically 7 days after they were last saved;</li>
+        <li>you are responsible for keeping your own copies, for example with Export CSV or Print PDF.</li>
+      </ul>
+      <p>The App is hosted by Vercel, which keeps standard server logs, and it loads fonts from Google Fonts. These
+        services may receive basic technical information, such as your IP address, when the page loads.</p>
+
+      <h2>6. Check your numbers</h2>
+      <p>The App is a convenience tool, not an official record. It is not made by, endorsed by or connected to any
+        lottery operator, retailer or government agency. Always check totals against your official reports and
+        tickets before relying on them.</p>
+
+      <h2>7. No warranty</h2>
+      <p>The App is provided free and "as is", without warranties of any kind. We do not promise that it will be
+        accurate, always available or free of errors, or that your data will not be lost.</p>
+
+      <h2>8. Limitation of liability</h2>
+      <p>To the fullest extent the law allows, Arvostra is not liable for any loss or damage arising from your use
+        of the App, including cash or ticket shortages, counting errors, lost data or lost profits.</p>
+
+      <h2>9. Changes</h2>
+      <p>We may change the App or these terms at any time, or stop offering the App. The date at the top shows when
+        these terms last changed. Continuing to use the App means you accept the current terms.</p>
+
+      <h2>10. Governing law</h2>
+      <p>These terms are governed by the laws of the Province of Ontario and the federal laws of Canada that apply
+        there.</p>
+
+      <h2>11. Contact</h2>
+      <p>For permission requests or questions, please contact us through
+        <a href="https://arvostra.com/feedback">arvostra.com/feedback</a>.</p>
+    </article>
+    <footer>© 2026 Arvostra. All rights reserved.</footer>
+  </main>
+</body>
+
+</html>

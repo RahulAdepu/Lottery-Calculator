@@ -84,7 +84,7 @@ The calculator supports lottery ticket denominations:
 - **Fonts**: Google Fonts (DM Mono, Outfit), with system fonts when offline
 - **Offline**: Service worker (`sw.js`) and local copies of the libraries in `lib/`
 
-When deploying, upload `index.html`, `sw.js` and the whole `lib/` folder together.
+When deploying, upload `index.html`, `terms.html`, `sw.js`, `manifest.webmanifest`, `favicon.ico` and the `lib/` and `icons/` folders together. The live site is https://lotto.arvostra.com (Vercel, deployed from `master`).
 
 ### Architecture
 - Single-page application (SPA) with no build step
@@ -134,8 +134,12 @@ The application uses these localStorage keys:
 
 ## License
 
-This project is open source and available for public use.
+© 2026 Arvostra. All rights reserved. This is not open source.
 
-## Contributing
+You may use the live app at https://lotto.arvostra.com for free for your own store. You may not sell, copy, host, rebrand or reuse the app or its code without written permission. See [terms.html](terms.html) for the full terms of use.
 
-Found a bug or have a suggestion? Feel free to open an issue or submit a pull request!
+The bundled libraries in `lib/` (Preact and htm) keep their own MIT licenses.
+
+## Contact
+
+For permission requests or questions, use https://arvostra.com/feedback.
