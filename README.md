@@ -15,6 +15,14 @@ A modern, mobile-friendly web application for lottery retailers to calculate and
 - Metadata storage (date and cashier name)
 - No backend required — works offline after the first visit
 
+### 🗓️ Shift History (7 days)
+- **Save Shift**: Stores the shift, float and sales on screen in the History tab. Saving again updates the same entry.
+- **Copy Prev Day**: Saves the shift on screen, then starts the next day with each **Total** as the new **Stock**. Activated, Minus and Daily Sales are cleared; Float is kept.
+- If Stock is empty, Copy Prev Day fills it from the latest saved shift and keeps anything already typed.
+- Rows with an error (below zero) are named and left blank.
+- History is grouped by date. **Copy to Stock** starts from any saved shift.
+- Shifts are removed 7 days after they were last saved. They are stored only in that browser on that device.
+
 ### 📱 Responsive Design
 - **Desktop**: Full table view with complete data visibility
 - **Mobile**: Card-based carousel view for easy one-handed input
@@ -84,7 +92,8 @@ The application uses these localStorage keys:
 - `lotto_v2_state`: Shift calculation data
 - `lotto_v2_float_state`: Float sheet data
 - `lotto_v2_sales_state`: Daily sales data
-- `lotto_v2_meta`: Metadata (date, cashier)
+- `lotto_v2_meta`: Metadata (date, cashier, current sheet id)
+- `lotto_v2_history`: Shifts saved in the last 7 days
 - `lotto_v2_tab`: Currently active tab
 - `lotto_v2_viewMode`: Currently active view mode
 - `lotto_v2_manual_sales`: Typed-in sales total

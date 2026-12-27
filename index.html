@@ -746,7 +746,168 @@
 
     .report-actions {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
+    }
+
+    @media (min-width: 601px) {
+      /* Totals stay side by side; the buttons wrap below when space runs out */
+      .stats-container {
+        min-width: max-content;
+      }
+      .report-actions button {
+        padding: 10px 12px !important;
+      }
+    }
+
+    .action-btn {
+      background: var(--blue-bg);
+      border: 1.5px solid transparent;
+      border-radius: 100px;
+      color: var(--blue);
+      cursor: pointer;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 10px 18px;
+      white-space: nowrap;
+    }
+
+    .action-btn.primary {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    .topbar-input[type="date"] {
+      color-scheme: dark;
+    }
+
+    body.theme-light .topbar-input[type="date"] {
+      color-scheme: light;
+    }
+
+    .toast {
+      position: fixed;
+      top: 130px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      width: max-content;
+      max-width: calc(100vw - 32px);
+      background: var(--text);
+      color: var(--bg);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 10px 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    /* ============================================================
+       SHIFT HISTORY
+    ============================================================ */
+    .container.history-page {
+      max-width: 720px;
+      padding-top: 0;
+      padding-bottom: 32px;
+    }
+
+    .history-hint {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .history-empty {
+      color: var(--text);
+      font-size: 14px;
+      padding: 24px 0;
+    }
+
+    .history-group {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-top: 12px;
+      overflow: hidden;
+    }
+
+    .history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      cursor: pointer;
+      font-family: var(--font-ui);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 14px 16px;
+      text-align: left;
+    }
+
+    .chevron {
+      width: 20px;
+      height: 20px;
+      color: var(--muted);
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .history-head[aria-expanded="true"] .chevron {
+      transform: rotate(180deg);
+    }
+
+    .history-entry {
+      border-top: 1px solid var(--border-md);
+      padding: 14px 16px;
+    }
+
+    .history-entry-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .history-totals {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 20px;
+      color: var(--muted);
+      font-size: 13px;
+      margin: 10px 0;
+    }
+
+    .history-totals b {
+      color: var(--text);
+      font-family: var(--font-mono);
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: right;
+    }
+
+    .history-table th {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 0;
+    }
+
+    .history-table td {
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      padding: 6px 0;
+    }
+
+    .history-table th:first-child,
+    .history-table td:first-child {
+      text-align: left;
     }
 
     .print-header {
@@ -1032,7 +1193,7 @@
         padding: 6px 12px;
       }
       .tab-item {
-        padding: 8px 12px;
+        padding: 8px 2px;
         font-size: 12px;
       }
       .stat-card {
@@ -1077,6 +1238,7 @@
       .tab-bar,
       .keypad-wrapper,
       .report-actions,
+      .toast,
       #error-console {
         display: none !important;
       }
@@ -1144,7 +1306,10 @@
     const LS_VIEW = 'lotto_v2_viewMode';
     const LS_MANUAL_SALES = 'lotto_v2_manual_sales';
 
-    const TAB_NAMES = { shift: 'Shift Data', float: 'Float Sheet', sales: 'Daily Sales' };
+    const TAB_NAMES = { shift: 'Shift Data', float: 'Float Sheet', sales: 'Daily Sales', history: 'History' };
+
+    const LS_HISTORY = 'lotto_v2_history';
+    const HISTORY_DAYS = 7;
 
     const SHIFT_FIELDS = [
       { key: 'stock', label: "Stock" },
@@ -1175,6 +1340,65 @@
       const sold = raw('sold') ?? 0;
       const closing = stock + activated - sold;
       return { st: stock, act: activated, sl: sold, closing, isError: closing < 0, value: closing * denom };
+    }
+
+    /* ── Dates (kept as YYYY-MM-DD in local time) ──────────────── */
+    const isISODate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+    function toISODate(d) {
+      return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+    }
+    const today = () => toISODate(new Date());
+    function formatDate(iso) {
+      if (!isISODate(iso)) return iso || '';
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    }
+    // The sheet after `iso` is for today, or for the following day if `iso` is already today
+    function nextSheetDate(iso) {
+      if (!isISODate(iso) || iso < today()) return today();
+      const [y, m, d] = iso.split('-').map(Number);
+      return toISODate(new Date(y, m - 1, d + 1));
+    }
+
+    /* ── Shift history ─────────────────────────────────────────── */
+    const money = n => '$' + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const hasNumbers = sheet => DENOMS.some(d => Object.values(sheet?.[d] || {}).some(v => v !== '' && v != null));
+    const hasStock = sheet => DENOMS.some(d => sheet?.[d]?.stock);
+    const sheetValue = (sheet, isFloat, isSales) => DENOMS.reduce((sum, d) => {
+      const r = calcRow(d, sheet?.[d], isFloat, isSales);
+      return r && !r.isError ? sum + r.value : sum;
+    }, 0);
+
+    function keepRecent(entries) {
+      const oldest = Date.now() - HISTORY_DAYS * 24 * 60 * 60 * 1000;
+      return entries
+        .filter(e => e && e.id && e.shift && e.savedAt >= oldest)
+        .sort((a, b) => b.savedAt - a.savedAt);
+    }
+    function loadHistory() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(LS_HISTORY));
+        return Array.isArray(saved) ? keepRecent(saved) : [];
+      } catch { return []; }
+    }
+
+    // Closing totals of one shift, ready to be the next shift's Stock
+    function closingStock(shift) {
+      const stock = {}, errors = [];
+      DENOMS.forEach(d => {
+        const r = calcRow(d, shift[d]);
+        if (r.isError) errors.push('$' + d);
+        else if (r.closing > 0) stock[d] = String(r.closing);
+      });
+      return { stock, errors };
+    }
+    // True when the sheet is exactly the stock copied from `shift`, with nothing entered since
+    function isUntouchedCopy(sheet, shift) {
+      const { stock } = closingStock(shift);
+      return DENOMS.every(d => {
+        const row = sheet[d] || {};
+        return (row.stock || '') === (stock[d] || '') && !row.activated && !row.sold;
+      });
     }
 
     function csvCell(value) {
@@ -1271,7 +1495,7 @@
               <button role="tab" aria-selected=${viewMode === 'card'} class=${`toggle-btn ${viewMode === 'card' ? 'active' : ''}`} onClick=${() => { setViewMode('card'); setMenuOpen(false); }}>Card</button>
             </div>
             <input 
-              class="topbar-input" type="text" placeholder="Date" 
+              class="topbar-input" type="date" 
               style="width: 130px; margin: 0;" autocomplete="off" aria-label="Shift date" 
               value=${meta.date || ''} 
               onInput=${e => setMeta({ ...meta, date: e.target.value })} 
@@ -1400,6 +1624,82 @@
       `;
     }
 
+    /* ── Components: Tabs ──────────────────────────────────────── */
+    function TabBar({ activeTab, setActiveTab }) {
+      return html`
+        <div class="tab-bar" role="tablist">
+          ${Object.entries(TAB_NAMES).map(([id, name]) => html`
+            <button role="tab" aria-selected=${activeTab === id} class=${`tab-item ${activeTab === id ? 'active' : ''}`} onClick=${() => setActiveTab(id)}>${name}</button>
+          `)}
+        </div>
+      `;
+    }
+
+    /* ── Components: History ───────────────────────────────────── */
+    function HistoryView({ history, onCopy }) {
+      const groups = [];
+      history.forEach(entry => {
+        const group = groups.find(g => g.date === entry.date);
+        if (group) group.entries.push(entry);
+        else groups.push({ date: entry.date, entries: [entry] });
+      });
+      groups.sort((a, b) => (a.date < b.date ? 1 : -1));
+
+      // The newest date starts open; taps override that per date
+      const [toggled, setToggled] = useState({});
+      const isOpen = (date, idx) => toggled[date] ?? idx === 0;
+
+      return html`
+        <p class="history-hint">Saved shifts stay on this device for ${HISTORY_DAYS} days, then are removed.</p>
+        ${groups.length === 0 ? html`<p class="history-empty">No saved shifts yet. Use Save Shift or Copy Prev Day on the Shift Data tab.</p>` : null}
+        ${groups.map((group, idx) => {
+          const open = isOpen(group.date, idx);
+          return html`
+            <section class="history-group" key=${group.date}>
+              <button class="history-head" aria-expanded=${open ? 'true' : 'false'} onClick=${() => setToggled({ ...toggled, [group.date]: !open })}>
+                <span>${formatDate(group.date)}</span>
+                <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              ${open ? group.entries.map(entry => html`<${HistoryEntry} key=${entry.id} entry=${entry} onCopy=${onCopy} />`) : null}
+            </section>
+          `;
+        })}
+      `;
+    }
+
+    function HistoryEntry({ entry, onCopy }) {
+      const sales = entry.manualSales ? (parseFloat(entry.manualSales) || 0) : sheetValue(entry.sales, false, true);
+      const rows = DENOMS.filter(d => hasNumbers({ [d]: entry.shift[d] }));
+      const savedTime = new Date(entry.savedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+      return html`
+        <article class="history-entry">
+          <div class="history-entry-top">
+            <div>
+              <strong>${entry.cashier || 'No cashier name'}</strong>
+              <div class="history-hint">Saved ${savedTime}</div>
+            </div>
+            <button class="action-btn" onClick=${() => onCopy(entry)}>Copy to Stock</button>
+          </div>
+          <div class="history-totals">
+            <span>Safe count <b>${money(sheetValue(entry.shift))}</b></span>
+            <span>Float <b>${money(sheetValue(entry.float, true))}</b></span>
+            <span>Sales <b>${money(sales)}</b></span>
+          </div>
+          ${rows.length ? html`
+            <table class="history-table">
+              <thead><tr><th>Price</th><th>Stock</th><th>Activated</th><th>Minus</th><th>Total</th></tr></thead>
+              <tbody>
+                ${rows.map(d => {
+                  const r = calcRow(d, entry.shift[d]);
+                  return html`<tr><td>$${d}</td><td>${r.st}</td><td>${r.act}</td><td>${r.sl}</td><td>${r.isError ? 'ERR' : r.closing}</td></tr>`;
+                })}
+              </tbody>
+            </table>
+          ` : null}
+        </article>
+      `;
+    }
+
     /* ── Components: Virtual Keypad ──────────────────────────────── */
     function VirtualKeypad({ onKeyPress, onNext }) {
       return html`
@@ -1442,13 +1742,19 @@
       const [meta, setMeta] = useState(() => {
         try {
           const val = localStorage.getItem(LS_META);
-          return (val ? JSON.parse(val) : null) || {};
+          const saved = (val ? JSON.parse(val) : null) || {};
+          // Dates used to be free text, which the date picker cannot show
+          return isISODate(saved.date) ? saved : { ...saved, date: '' };
         } catch { return {}; }
       });
       const [activeDenomIdx, setActiveDenomIdx] = useState(0);
       const [selectedField, setActiveField] = useState('stock');
       const [manualSales, setManualSales] = useState(() => localStorage.getItem(LS_MANUAL_SALES) || '');
  
+      const [history, setHistory] = useState(loadHistory);
+      const [toast, setToast] = useState('');
+
+      const isHistory = activeTab === 'history';
       const isFloat = activeTab === 'float';
       const isSales = activeTab === 'sales';
       const currentState = isSales ? salesState : (isFloat ? floatState : state);
@@ -1461,6 +1767,13 @@
       useEffect(() => { localStorage.setItem(LS_FLOAT_STATE, JSON.stringify(floatState)); }, [floatState]);
       useEffect(() => { localStorage.setItem(LS_SALES_STATE, JSON.stringify(salesState)); }, [salesState]);
       useEffect(() => { localStorage.setItem(LS_META, JSON.stringify(meta)); }, [meta]);
+      useEffect(() => { localStorage.setItem(LS_HISTORY, JSON.stringify(history)); }, [history]);
+      useEffect(() => { if (isHistory) setHistory(keepRecent); }, [isHistory]);
+      useEffect(() => {
+        if (!toast) return;
+        const timer = setTimeout(() => setToast(''), 4000);
+        return () => clearTimeout(timer);
+      }, [toast]);
       useEffect(() => { localStorage.setItem(LS_TAB, activeTab); }, [activeTab]);
       useEffect(() => { localStorage.setItem(LS_THEME, theme); document.body.className = theme === 'light' ? 'theme-light' : ''; }, [theme]);
       useEffect(() => { localStorage.setItem(LS_VIEW, viewMode); }, [viewMode]);
@@ -1468,6 +1781,7 @@
 
       const onKeypadPress = (key) => {
         const denom = DENOMS[activeDenomIdx];
+        if (!meta.date) setMeta(prev => ({ ...prev, date: prev.date || today() }));
         setCurrentState(prev => {
           const row = prev[denom] || { stock: '', activated: '', sold: '' };
           let currentVal = (row[activeField] || '').toString();
@@ -1503,6 +1817,7 @@
       // Physical keyboard: digits, Backspace, Delete (clear) and Enter (next)
       const onPhysicalKey = useRef(null);
       onPhysicalKey.current = (e) => {
+        if (isHistory) return;
         if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
         if (e.target.closest?.('input, textarea, select')) return;
         if (/^[0-9]$/.test(e.key)) onKeypadPress(e.key);
@@ -1524,11 +1839,81 @@
       };
 
       const handleClearAll = () => {
-        if (!confirm('Clear all numbers on Shift Data, Float Sheet and Daily Sales? This cannot be undone.')) return;
+        if (!confirm('Clear all numbers on Shift Data, Float Sheet and Daily Sales? This cannot be undone. Shifts saved in History are kept.')) return;
         setState({});
         setFloatState({});
         setSalesState({});
         setManualSales('');
+        setMeta({ ...meta, id: undefined });
+      };
+
+      // Saves the sheet on screen; saving the same sheet again updates its entry
+      const saveSheet = () => {
+        const id = meta.id || Date.now().toString(36);
+        const entry = {
+          id, savedAt: Date.now(), date: meta.date || today(), cashier: meta.cashier || '',
+          shift: state, float: floatState, sales: salesState, manualSales,
+        };
+        setHistory(prev => keepRecent([entry, ...prev.filter(e => e.id !== id)]));
+        // Ask the browser not to clear saved shifts when storage runs low
+        navigator.storage?.persist?.().catch(() => {});
+        return entry;
+      };
+
+      const handleSave = () => {
+        if (![state, floatState, salesState].some(hasNumbers) && !manualSales) {
+          setToast('Nothing to save yet. Enter some numbers first.');
+          return;
+        }
+        const entry = saveSheet();
+        setMeta({ ...meta, id: entry.id, date: entry.date });
+        setToast('Shift saved to History for ' + formatDate(entry.date) + '.');
+      };
+
+      // Copies a shift's totals into Stock. If the sheet on screen already has stock,
+      // it is saved to History and a new sheet is started.
+      const copyToStock = (source, fromScreen) => {
+        const { stock, errors } = closingStock(source.shift);
+        const skipped = errors.length ? `\n\n${errors.join(', ')} went below zero, so that Stock will be left blank.` : '';
+        const from = formatDate(source.date);
+
+        if (!fromScreen && !hasStock(state)) {
+          if (skipped && !confirm(`Copy totals from ${from} into Stock?${skipped}`)) return;
+          setState(prev => Object.fromEntries(DENOMS
+            .filter(d => prev[d] || stock[d])
+            .map(d => [d, { activated: '', sold: '', ...prev[d], stock: stock[d] || '' }])));
+          if (!hasNumbers(floatState)) setFloatState(source.float || {});
+          setMeta({ ...meta, date: meta.date || nextSheetDate(source.date) });
+        } else {
+          const message = fromScreen
+            ? `Start a new day from ${from}?\n\nEach Total becomes the new Stock. Activated, Minus and Daily Sales are cleared, and Float is kept. The ${from} shift is saved to History.`
+            : `Start a new sheet from ${from}?\n\nIts Totals become the new Stock. The sheet on screen is saved to History first, then Activated, Minus and Daily Sales are cleared. Float is kept.`;
+          if (!confirm(message + skipped)) return;
+          saveSheet();
+          setState(Object.fromEntries(Object.keys(stock).map(d => [d, { stock: stock[d], activated: '', sold: '' }])));
+          setSalesState({});
+          setManualSales('');
+          setMeta({ ...meta, id: undefined, date: nextSheetDate(source.date) });
+        }
+        setActiveTab('shift');
+        setActiveDenomIdx(0);
+        setActiveField('activated');
+        setToast(`Totals from ${from} copied to Stock.`);
+      };
+
+      const handleCopyPrevDay = () => {
+        const previous = keepRecent(history).find(e => e.id !== meta.id);
+        if (hasStock(state)) {
+          if (previous && isUntouchedCopy(state, previous.shift)) {
+            setToast('Stock already has the totals from ' + formatDate(previous.date) + '.');
+            return;
+          }
+          copyToStock({ shift: state, date: meta.date || today() }, true);
+        } else if (previous) {
+          copyToStock(previous, false);
+        } else {
+          setToast('No saved shift to copy from yet.');
+        }
       };
 
       const { shiftTotal, floatTotal, calculatedSalesTotal } = useMemo(() => {
@@ -1595,19 +1980,29 @@
       const handleExport = () => exportCSV(currentState, meta, activeTab, currentFields, manualSales);
       const handlePrint = () => window.print();
 
+      const toastView = toast ? html`<div class="toast" role="status">${toast}</div>` : null;
+
+      if (isHistory) {
+        return html`
+          <${Header} meta=${meta} setMeta=${setMeta} theme=${theme} toggleTheme=${toggleTheme} viewMode=${viewMode} setViewMode=${setViewMode} />
+          <${TabBar} activeTab=${activeTab} setActiveTab=${setActiveTab} />
+          ${toastView}
+          <main class="container history-page">
+            <${HistoryView} history=${history} onCopy=${entry => copyToStock(entry, false)} />
+          </main>
+        `;
+      }
+
       return html`
         <${Header} meta=${meta} setMeta=${setMeta} theme=${theme} toggleTheme=${toggleTheme} viewMode=${viewMode} setViewMode=${setViewMode} />
         
-        <div class="tab-bar" role="tablist">
-          <button role="tab" aria-selected=${activeTab === 'shift'} class=${`tab-item ${activeTab === 'shift' ? 'active' : ''}`} onClick=${() => setActiveTab('shift')}>Shift Data</button>
-          <button role="tab" aria-selected=${activeTab === 'float'} class=${`tab-item ${activeTab === 'float' ? 'active' : ''}`} onClick=${() => setActiveTab('float')}>Float Sheet</button>
-          <button role="tab" aria-selected=${activeTab === 'sales'} class=${`tab-item ${activeTab === 'sales' ? 'active' : ''}`} onClick=${() => setActiveTab('sales')}>Daily Sales</button>
-        </div>
-        
+        <${TabBar} activeTab=${activeTab} setActiveTab=${setActiveTab} />
+        ${toastView}
+
         <main class="container" style="padding-top: 0;">
           <div class="print-header">
             <h1>Lottery Inventory: ${TAB_NAMES[activeTab]}</h1>
-            <p>Date: ${meta.date || '________________'}</p>
+            <p>Date: ${formatDate(meta.date) || '________________'}</p>
             <p>Cashier: ${meta.cashier || '________________'}</p>
           </div>
 
@@ -1651,6 +2046,8 @@
             </div>
 
             <div class="report-actions">
+              <button class="action-btn primary" onClick=${handleCopyPrevDay}>Copy Prev Day</button>
+              <button class="action-btn" onClick=${handleSave}>Save Shift</button>
               <button class="btn btn-ghost" onClick=${handleExport} style="padding: 10px 18px; font-size: 12px; border-radius: 100px; font-weight: 600; font-family: var(--font-ui);">Export CSV</button>
               <button class="btn btn-ghost" onClick=${handlePrint} style="padding: 10px 18px; font-size: 12px; border-radius: 100px; font-weight: 600; font-family: var(--font-ui);">Print PDF</button>
               <button class="btn btn-danger" onClick=${handleClearAll} style="padding: 10px 18px; font-size: 12px; border-radius: 100px; font-weight: 600; font-family: var(--font-ui); background: var(--red-bg); color: var(--red); border: 1.5px solid transparent;">Reset All</button>
