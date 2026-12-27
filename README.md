@@ -24,7 +24,8 @@ A modern, mobile-friendly web application for lottery retailers to calculate and
 - Shifts are removed 7 days after they were last saved. They are stored only in that browser on that device.
 
 ### 📱 Responsive Design
-- **Desktop**: Full table view with complete data visibility
+- **Computer** (840px and wider): One centred page, up to 1,080px wide. The table is on the left; the totals, buttons and keypad stay in view on the right.
+- **Tablet and narrow windows**: The phone view, centred.
 - **Phone**: The page scrolls under pinned tabs and a floating keypad. Column headings stay in view, and the active box slides clear of the keypad. Sideways, the keypad floats on the right.
 - **Phone menu (☰)**: Date, cashier, card view and theme.
 - Virtual numeric keypad optimized for data entry

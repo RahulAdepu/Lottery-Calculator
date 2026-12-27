@@ -101,32 +101,44 @@
     }
 
     .container {
-      max-width: 960px;
+      max-width: 1080px;
       margin: 0 auto;
-      padding: 24px 16px 330px 16px;
+      padding: 24px;
     }
 
     /* ============================================================
        HEADER BAR
     ============================================================ */
     .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 16px 24px;
       background: var(--card);
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--border-md);
       position: sticky;
       top: 0;
       z-index: 40;
-      transition: background 0.3s ease;
+    }
+
+    .topbar-inner {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      max-width: 1080px;
+      height: 56px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .topbar-inner .theme-toggle-btn {
+      justify-self: end;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      white-space: nowrap;
     }
 
     .sparkle-icon {
@@ -134,23 +146,6 @@
       height: 22px;
       color: var(--blue);
       flex-shrink: 0;
-    }
-
-    .brand-text h1 {
-      font-size: 16px;
-      font-weight: 700;
-      line-height: 1.1;
-    }
-
-    .brand-tagline {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
     }
 
     .theme-toggle-btn {
@@ -176,14 +171,11 @@
     ============================================================ */
     .tab-bar {
       display: flex;
-      background: var(--card);
-      border: 1px solid var(--border);
+      background: var(--bg);
+      border: 1px solid var(--border-md);
       border-radius: 100px;
-      padding: 5px;
-      gap: 4px;
-      max-width: 480px;
-      margin: 20px auto 28px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+      padding: 3px;
+      gap: 2px;
     }
 
     .tab-item {
@@ -192,6 +184,7 @@
       border: none;
       color: var(--muted);
       padding: 10px 16px;
+      white-space: nowrap;
       font-size: 13px;
       font-weight: 600;
       font-family: var(--font-ui);
@@ -208,321 +201,32 @@
     }
 
     /* ============================================================
-       TOTAL DASHBOARD CARD (matches Deposit Card visual layout)
-    ============================================================ */
-    .dashboard-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 24px;
-      margin-bottom: 32px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .dashboard-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .dashboard-title-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .dashboard-title {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .menu-dot-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      cursor: pointer;
-      width: 24px;
-      height: 24px;
-      display: grid;
-      place-items: center;
-    }
-
-    .dashboard-body {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr 1fr;
-      gap: 20px;
-    }
-
-    @media (max-width: 768px) {
-      .dashboard-body {
-        grid-template-columns: 1fr;
-        gap: 16px;
-      }
-    }
-
-    /* Card Columns style mapping */
-    .column-left {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      justify-content: space-between;
-    }
-
-    .inner-value-box {
-      background: var(--inner-box);
-      border-radius: var(--radius-sm);
-      padding: 12px 16px;
-      border: 1px solid var(--border);
-    }
-
-    .box-label {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--muted);
-      text-transform: capitalize;
-      margin-bottom: 2px;
-    }
-
-    .large-value {
-      font-size: 28px;
-      font-weight: 700;
-      font-family: var(--font-mono);
-      color: var(--text);
-    }
-
-    .badge-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 4px 10px;
-      border-radius: 100px;
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .status-badge.active {
-      background: var(--blue-bg);
-      color: var(--blue);
-    }
-
-    .status-badge.err {
-      background: var(--red-bg);
-      color: var(--red);
-    }
-
-    .status-badge.empty {
-      background: var(--inner-box);
-      color: var(--hint);
-    }
-
-    .value-subtitle {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .column-middle {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .column-right {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      justify-content: space-between;
-    }
-
-    .inner-stat-box {
-      background: var(--inner-box);
-      border-radius: var(--radius-sm);
-      padding: 12px 16px;
-      border: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .inner-stat-val {
-      font-size: 18px;
-      font-weight: 600;
-      font-family: var(--font-mono);
-      color: var(--text);
-    }
-
-    .bar-chart-container {
-      background: var(--inner-box);
-      border-radius: var(--radius-sm);
-      padding: 12px 16px;
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex-grow: 1;
-      justify-content: center;
-    }
-
-    .mini-bar-chart {
-      display: flex;
-      align-items: flex-end;
-      gap: 5px;
-      height: 38px;
-      padding-top: 4px;
-    }
-
-    .bar-pill {
-      flex: 1;
-      background: var(--border-md);
-      border-radius: 100px;
-      min-height: 4px;
-      transition: height 0.3s ease;
-    }
-
-    .bar-pill.active {
-      background: var(--blue);
-    }
-
-    .meta-display-row {
-      font-size: 11px;
-      color: var(--muted);
-      font-family: var(--font-mono);
-      text-align: right;
-    }
-
-    /* ============================================================
-       DENOMINATION CARDS GRID (matches image)
-    ============================================================ */
-    .denom-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-      gap: 20px;
-      margin-bottom: 260px;
-    }
-
-    @media (max-width: 768px) {
-      .denom-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .denom-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.03);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .denom-card.focused-card {
-      border-color: var(--blue-glow);
-      box-shadow: 0 8px 24px var(--blue-glow);
-    }
-
-    /* Input box style matching Profit box */
-    .inner-box-input {
-      background: var(--inner-box);
-      border-radius: var(--radius-sm);
-      padding: 10px 14px;
-      border: 1.5px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      user-select: none;
-      outline: none;
-      min-height: 42px;
-    }
-
-    .inner-box-input:hover {
-      border-color: var(--border-md);
-    }
-
-    .inner-box-input.active {
-      border-color: var(--blue);
-      box-shadow: 0 0 10px var(--blue-glow);
-      background: var(--card);
-    }
-
-    .inner-box-input.filled .input-value {
-      color: var(--text);
-    }
-
-    .inner-box-input.is-error {
-      border-color: var(--red);
-      background: var(--red-bg);
-    }
-
-    .input-label {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      text-transform: capitalize;
-    }
-
-    .input-value {
-      font-family: var(--font-mono);
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--hint);
-    }
-
-    /* ============================================================
        VIRTUAL KEYPAD (Glassmorphism design)
     ============================================================ */
     .keypad-wrapper {
-      background: var(--card);
-      border-top: 1.5px solid var(--border-md);
-      padding: 16px 20px max(16px, env(safe-area-inset-bottom));
-      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.08);
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 100;
-      display: flex;
-      justify-content: center;
-      transition: background 0.3s ease;
-    }
-
-    .keypad-body {
-      width: 100%;
-      max-width: 480px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .keypad-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-areas:
+        "k1 k2 k3 del"
+        "k4 k5 k6 clr"
+        "k7 k8 k9 next"
+        "k0 k0 k0 next";
+      grid-auto-rows: 50px;
+      gap: 6px;
+      padding: 12px;
+      background: var(--card);
+      border: 1px solid var(--border-md);
+      border-radius: 18px;
     }
 
     .key-btn {
       background: var(--inner-box);
       border: 1px solid var(--border);
       color: var(--text);
-      font-family: var(--font-mono);
+      font-family: var(--font-num);
       font-size: 22px;
       font-weight: 600;
       border-radius: var(--radius-sm);
-      height: 48px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -537,19 +241,21 @@
       transform: scale(0.97);
     }
 
-    .key-btn.action-btn {
-      font-family: var(--font-ui);
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
+    .key-btn:hover {
+      border-color: var(--hint);
+    }
+
+    .key-btn.word {
       color: var(--muted);
+      font-size: 14px;
+      text-transform: uppercase;
     }
 
     .key-btn.next-btn {
       background: var(--blue);
       color: #ffffff;
       font-family: var(--font-ui);
-      font-size: 14px;
+      font-size: 17px;
       font-weight: 700;
       border-color: transparent;
     }
@@ -589,87 +295,151 @@
     }
 
     /* ============================================================
-       TABLE VIEW STYLES
+       COMPUTER LAYOUT
+       One centred page: the table on the left, and a panel with the totals
+       and keypad that stays in view on the right.
     ============================================================ */
+    html:not(.is-phone) {
+      --row: 36px;
+      scroll-padding: 72px 0 16px;
+    }
+
+    @media (min-height: 720px) {
+      html:not(.is-phone) {
+        --row: 42px;
+      }
+    }
+
+    .work {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(290px, 33vw, 340px);
+      align-items: start;
+      gap: 20px;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 24px 24px;
+    }
+
+    .side {
+      position: sticky;
+      top: 70px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .side .stats-grid {
+      gap: 8px;
+    }
+
+    .side .stat-card {
+      padding: 9px 12px;
+    }
+
+    .side .stat-value,
+    .side .stat-value input {
+      font-size: 22px;
+    }
+
+    .side .stat-note {
+      font-size: 11px;
+    }
+
+    .key-hint {
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .sheet-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .sheet-bar .topbar-input {
+      height: 36px;
+    }
+
+    .sheet-bar .view-toggle {
+      margin-left: auto;
+    }
+
     .table-wrapper {
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      overflow-x: auto;
-      margin-bottom: 16px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.02);
-      max-width: 720px;
+      border: 1px solid var(--border-md);
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
     }
 
     .inv-table {
       width: 100%;
+      table-layout: fixed;
       border-collapse: collapse;
-      text-align: left;
+      font-family: var(--font-num);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
     }
 
     .inv-table th {
+      height: 34px;
+      padding: 0 17px 0 0;
       background: var(--inner-box);
-      padding: 16px 20px;
-      font-size: 14px;
-      font-weight: 700;
+      border-bottom: 1px solid var(--border-md);
       color: var(--text);
-      text-transform: none;
-      letter-spacing: 0.5px;
-      border-bottom: 1.5px solid var(--border-md);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 700;
     }
 
     .inv-table td {
-      padding: 8px 12px;
+      padding: 2px 4px;
       border-bottom: 1px solid var(--border);
-      vertical-align: middle;
-      font-size: 14px;
+      font-size: 16px;
+      white-space: nowrap;
     }
 
     .inv-table tr:last-child td {
       border-bottom: none;
     }
 
-    .inv-table tr:hover {
-      background: var(--inner-box);
-    }
-
     .inv-table tr.active-row {
       background: var(--blue-bg);
     }
 
-    .cell-price {
-      font-family: var(--font-mono);
+    .inv-table .cell-price {
+      padding-left: 16px;
+      padding-right: 0;
       font-weight: 700;
-      font-size: 16px;
-      color: var(--text);
-      padding-left: 20px !important;
-      width: 90px;
+      text-align: left;
     }
 
     .cell-input {
+      height: var(--row);
+      padding: 0 12px;
+      line-height: calc(var(--row) - 3px);
       background: var(--inner-box);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 8px 16px;
-      font-family: var(--font-mono);
-      font-size: 15px;
-      font-weight: 600;
+      border: 1.5px solid var(--border-md);
+      border-radius: 11px;
       color: var(--hint);
       cursor: pointer;
-      transition: all 0.2s ease;
-      width: 100px;
-      text-align: right;
+      font-size: 18px;
+      font-weight: 600;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .cell-input:hover {
-      border-color: var(--border-md);
+      border-color: var(--hint);
     }
 
     .cell-input.active {
-      border-color: var(--blue);
-      box-shadow: 0 0 8px var(--blue-glow);
       background: var(--card);
+      border-color: var(--blue);
+      box-shadow: 0 0 0 1px var(--blue), 0 0 10px var(--blue-glow);
       color: var(--text);
+      outline: none;
     }
 
     .cell-input.filled {
@@ -682,52 +452,44 @@
       color: var(--red);
     }
 
-    .cell-result {
-      font-family: var(--font-mono);
+    .inv-table .cell-result,
+    .inv-table .cell-value {
+      color: var(--hint);
       font-weight: 600;
-      color: var(--muted);
-      text-align: right;
-      width: 120px;
     }
 
-    .cell-result.has-val {
+    .inv-table .cell-value,
+    .inv-table .value-head,
+    .inv-table .total-value {
+      padding-right: 16px;
+    }
+
+    .inv-table .has-val {
       color: var(--text);
     }
 
-    .cell-result.is-err {
+    .inv-table .is-err {
       color: var(--red);
+    }
+
+    .inv-table .table-totals-row td {
+      height: calc(var(--row) + 4px);
+      background: var(--inner-box);
+      border-top: 2px solid var(--border-md);
       font-weight: 700;
-    }
-
-    .cell-value {
-      font-family: var(--font-mono);
-      font-weight: 600;
-      color: var(--muted);
-      text-align: right;
-      padding-right: 20px !important;
-      width: 130px;
-    }
-
-    .cell-value.has-val {
-      color: var(--text);
-      font-weight: 700;
-    }
-
-    .inv-table .value-head {
-      text-align: right;
-      padding-right: 20px;
     }
 
     .inv-table .total-cell {
-      text-align: right;
-      padding: 12px 16px;
-      font-family: var(--font-mono);
-      font-size: 15px;
+      padding-right: 17px;
+    }
+
+    .inv-table .sum-cell {
+      padding-right: 4px;
     }
 
     .inv-table .total-value {
       color: var(--blue);
-      padding-right: 20px;
+      padding-right: 16px;
     }
 
     .error-note {
@@ -738,27 +500,14 @@
       font-size: 13px;
       line-height: 1.4;
       padding: 10px 14px;
-      margin: -12px 0 20px;
-      max-width: 720px;
+      margin: 0 0 10px;
     }
 
     /* Total boxes: a label, the amount, and how it was worked out */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-      width: 100%;
-    }
-
-    .stats-grid.two {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      max-width: 460px;
-    }
-
-    @media (max-width: 900px) {
-      .stats-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
+      gap: 12px;
     }
 
     .stat-card {
@@ -872,8 +621,6 @@
     ============================================================ */
     .container.history-page {
       max-width: 720px;
-      padding-top: 0;
-      padding-bottom: 32px;
     }
 
     .history-hint {
@@ -1222,11 +969,8 @@
       font-size: 14px;
     }
 
-    .phone .stats-grid,
-    .phone .stats-grid.two {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .phone .stats-grid {
       gap: 6px;
-      max-width: none;
       padding: 8px 8px 0;
     }
 
@@ -1264,7 +1008,7 @@
       padding: 0 14px;
     }
 
-    .phone .action-btn.danger {
+    .action-btn.danger {
       background: var(--red-bg);
       color: var(--red);
     }
@@ -1300,16 +1044,20 @@
 
     .p-table th,
     .p-table td {
-      height: 44px;
-      padding: 0 8px 0 0;
+      height: 47px;
+      padding: 0 5px 0 0;
       text-align: right;
       white-space: nowrap;
     }
 
     .p-table th:first-child,
     .p-table td:first-child {
-      padding: 0 0 0 8px;
+      padding: 0 0 0 6px;
       text-align: left;
+    }
+
+    .p-table .p-edit {
+      padding-right: 11px;
     }
 
     /* Headings stay in view under the tabs while the rows scroll */
@@ -1332,7 +1080,7 @@
     }
 
     .p-table tbody td:first-child {
-      font-size: 0.85em;
+      font-size: 0.75em;
       font-weight: 700;
     }
 
@@ -1349,11 +1097,12 @@
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      height: 36px;
-      padding: 0 5px;
+      height: 41px;
+      padding: 0 8px;
       background: var(--inner-box);
       border: 1px solid var(--border-md);
       border-radius: 11px;
+      font-size: 1.2em;
       color: var(--hint);
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
@@ -1385,6 +1134,7 @@
 
     .p-table .p-total,
     .p-table .p-value {
+      font-size: 0.8em;
       color: var(--hint);
       font-weight: 600;
     }
@@ -1409,6 +1159,10 @@
 
     .p-table .p-sum td:first-child {
       font-family: var(--font-ui);
+    }
+
+    .p-table .p-sum .p-total {
+      color: var(--text);
     }
 
     .p-table .p-sum .p-value {
@@ -1448,17 +1202,15 @@
     }
 
     .phone .keypad-wrapper {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      grid-template-areas:
-        "k1 k2 k3 del"
-        "k4 k5 k6 clr"
-        "k7 k8 k9 next"
-        "k0 k0 k0 next";
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
       grid-auto-rows: var(--key);
       gap: 5px;
       padding: 8px 8px calc(7px + env(safe-area-inset-bottom));
-      border-top: 1px solid var(--border-md);
+      border-width: 1px 0 0;
       border-radius: 20px 20px 0 0;
       box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.14);
     }
@@ -1501,6 +1253,18 @@
       .phone .key-btn.word,
       .phone .key-btn.next-btn {
         font-size: 13px;
+      }
+    }
+
+    /* Tablets and narrow windows: the same view, centred */
+    @media (min-width: 641px) and (orientation: portrait) {
+      .phone {
+        max-width: 640px;
+        margin: 0 auto;
+      }
+      .phone .keypad-wrapper {
+        left: calc(50% - 320px);
+        width: 640px;
       }
     }
 
@@ -1564,6 +1328,29 @@
       }
       .print-header {
         display: block;
+        order: -2;
+      }
+      .work {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        max-width: none;
+        padding: 0;
+      }
+      .side {
+        position: static;
+        order: -1;
+      }
+      .sheet-bar,
+      .key-hint {
+        display: none !important;
+      }
+      .cell-input.active {
+        border-color: var(--border-md);
+      }
+      .inv-table tr,
+      .denom-card {
+        break-inside: avoid;
       }
       .phone .stats-grid {
         padding: 0 0 16px;
@@ -1782,45 +1569,41 @@
     }
 
     /* ── Components: Header ────────────────────────────────────── */
-    function Header({ meta, setMeta, theme, toggleTheme, viewMode, setViewMode }) {
-      const isDark = theme === 'dark';
+    function Header({ theme, toggleTheme, activeTab, setActiveTab }) {
       return html`
         <header class="topbar">
-          <div class="brand">
-            <svg class="sparkle-icon" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2C12 2 12 8.5 7 12C12 12 12 15.5 12 22C12 22 12 15.5 17 12C12 12 12 2 12 2Z" />
-            </svg>
-            <div>
-              <div class="brand-name" style="font-size: 16px; font-weight: 700; line-height: 1.1;">Lottery Inventory</div>
-              <div class="brand-sub" style="font-size: 11px; color: var(--muted);">Shift Calculator</div>
+          <div class="topbar-inner">
+            <div class="brand">
+              <svg class="sparkle-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C12 2 12 8.5 7 12C12 12 12 15.5 12 22C12 22 12 15.5 17 12C12 12 12 2 12 2Z" />
+              </svg>
+              Lottery Inventory
             </div>
-            <button class="theme-toggle-btn" onClick=${toggleTheme} aria-label="Toggle theme" style="margin-left: 8px;">
-              ${isDark 
-                ? html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 18px; height: 18px;"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>` 
-                : html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 18px; height: 18px;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`
-              }
+            <${TabBar} activeTab=${activeTab} setActiveTab=${setActiveTab} />
+            <button class="theme-toggle-btn" onClick=${toggleTheme} aria-label="Toggle theme">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                ${theme === 'dark'
+                  ? html`<circle cx="12" cy="12" r="5" /><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" />`
+                  : html`<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />`}
+              </svg>
             </button>
           </div>
-          
-          <div class="topbar-meta">
-            <div class="view-toggle" role="tablist" style="margin-right: 4px;">
-              <button role="tab" aria-selected=${viewMode === 'table'} class=${`toggle-btn ${viewMode === 'table' ? 'active' : ''}`} onClick=${() => { setViewMode('table'); }}>Table</button>
-              <button role="tab" aria-selected=${viewMode === 'card'} class=${`toggle-btn ${viewMode === 'card' ? 'active' : ''}`} onClick=${() => { setViewMode('card'); }}>Card</button>
-            </div>
-            <input 
-              class="topbar-input" type="date" 
-              style="width: 130px; margin: 0;" autocomplete="off" aria-label="Shift date" 
-              value=${meta.date || ''} 
-              onInput=${e => setMeta({ ...meta, date: e.target.value })} 
-            />
-            <input 
-              class="topbar-input" type="text" placeholder="Cashier name" 
-              style="width: 120px; margin: 0;" autocomplete="off" aria-label="Cashier name" 
-              value=${meta.cashier || ''} 
-              onInput=${e => setMeta({ ...meta, cashier: e.target.value })} 
-            />
-          </div>
         </header>
+      `;
+    }
+
+    // Date, cashier and view choice, above the computer table
+    function SheetBar({ meta, setMeta, viewMode, setViewMode }) {
+      return html`
+        <div class="sheet-bar">
+          <input class="topbar-input" type="date" aria-label="Shift date" value=${meta.date || ''} onInput=${e => setMeta({ ...meta, date: e.target.value })} />
+          <input class="topbar-input" type="text" placeholder="Cashier name" autocomplete="off" aria-label="Cashier name" value=${meta.cashier || ''} onInput=${e => setMeta({ ...meta, cashier: e.target.value })} />
+          <div class="view-toggle">
+            ${[['table', 'Table'], ['card', 'Card']].map(([id, name]) => html`
+              <button aria-pressed=${viewMode === id ? 'true' : 'false'} class=${`toggle-btn ${viewMode === id ? 'active' : ''}`} onClick=${() => setViewMode(id)}>${name}</button>
+            `)}
+          </div>
+        </div>
       `;
     }
 
@@ -1862,10 +1645,11 @@
           closingStr = 'ERR';
           closingClass += ' is-err';
           valueStr = 'ERR';
+          valueClass += ' is-err';
         } else {
           closingStr = (isFloat || isSales) ? '—' : calc.closing.toLocaleString();
           if (calc.closing > 0) closingClass += ' has-val';
-          valueStr = '$' + calc.value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          valueStr = shortMoney(calc.value);
           if (calc.value > 0) valueClass += ' has-val';
         }
       }
@@ -1916,7 +1700,7 @@
           closingStr = (isFloat || isSales) ? '—' : calc.closing.toLocaleString();
           if (!isFloat && !isSales && calc.closing > 0) closingClass += ' is-positive';
 
-          valueStr = '$' + calc.value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          valueStr = shortMoney(calc.value);
           if (calc.value > 0) valueClass += ' is-positive';
         }
       }
@@ -2028,11 +1812,11 @@
       const previousDay = main => box('Previous day total', shiftValue + salesTotal, `Shift ${shortMoney(shiftValue)} + Sales ${shortMoney(salesTotal)}`, main);
 
       if (activeTab === 'float') {
-        return html`<div class="stats-grid two">${box('Float value', floatTotal, 'Float Sheet total', true)}${safe}</div>`;
+        return html`<div class="stats-grid">${box('Float value', floatTotal, 'Float Sheet total', true)}${safe}</div>`;
       }
       if (activeTab === 'sales') {
         return html`
-          <div class="stats-grid two">
+          <div class="stats-grid">
             ${previousDay(true)}
             <div class="stat-card">
               <div class="stat-label">Total sales</div>
@@ -2052,24 +1836,8 @@
       `;
     }
 
-    /* ── Components: Virtual Keypad ──────────────────────────────── */
-    function VirtualKeypad({ onKeyPress, onNext }) {
-      return html`
-        <div class="keypad-wrapper">
-          <div class="keypad-body">
-            <div class="keypad-grid">
-              ${[1,2,3,4,5,6,7,8,9,'clr',0,'del'].map(k => html`<div class="key-btn" onClick=${() => onKeyPress(k)}>${k}</div>`)}
-              <div style="grid-column: span 3">
-                <div class="key-btn next-btn" onClick=${onNext}>Next</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
     /* ── Phone layout ──────────────────────────────────────────── */
-    const PHONE_QUERY = '(max-width: 600px), (max-height: 500px) and (orientation: landscape)';
+    const PHONE_QUERY = 'screen and (max-width: 839px), screen and (max-height: 500px) and (orientation: landscape)';
     function useMedia(query) {
       const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
       useEffect(() => {
@@ -2089,10 +1857,10 @@
     };
     const shortMoney = n => '$' + n.toLocaleString(undefined, { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 
-    // Column widths (%) and how many characters fit in each at full text size
+    // Column widths (%): the columns you edit get most of the space. Then how many characters fit in each at full text size
     const PHONE_COLS = {
-      shift: { widths: [13.5, 15.5, 17, 15.5, 14, 24.5], input: 3.3, total: 3.7, value: 7 },
-      single: { widths: [24, 36, 40], input: 10, value: 12 },
+      shift: { widths: [11.5, 20.5, 20.5, 20.5, 11, 16], input: 4, sum: 5, total: 3.5, value: 5.5 },
+      single: { widths: [18, 50, 32], input: 9, sum: 10, value: 11 },
     };
 
     function PhoneTable({ sheet, fields, isFloat, isSales, activeDenom, activeField, totals, onCellTap }) {
@@ -2106,7 +1874,7 @@
             <thead>
               <tr>
                 <th scope="col">Price</th>
-                ${fields.map(f => html`<th scope="col">${f.label}</th>`)}
+                ${fields.map(f => html`<th scope="col" class="p-edit">${f.label}</th>`)}
                 ${isShift ? html`<th scope="col">Total</th>` : null}
                 <th scope="col">Value</th>
               </tr>
@@ -2141,8 +1909,8 @@
               })}
               <tr class="p-sum">
                 <td>Total</td>
-                ${sums.map(n => html`<td><span style=${fitText(n, cols.input)}>${n}</span></td>`)}
-                ${isShift ? html`<td><span style=${fitText(totals.totalClosing, cols.total)}>${totals.totalClosing}</span></td>` : null}
+                ${sums.map(n => html`<td class="p-edit"><span style=${fitText(n, cols.sum)}>${n}</span></td>`)}
+                ${isShift ? html`<td class="p-total"><span style=${fitText(totals.totalClosing, cols.total)}>${totals.totalClosing}</span></td>` : null}
                 <td class="p-value"><span style=${fitText(shortMoney(totals.totalVal), cols.value)}>${shortMoney(totals.totalVal)}</span></td>
               </tr>
             </tbody>
@@ -2151,7 +1919,7 @@
       `;
     }
 
-    function PhoneKeypad({ onKeyPress, onNext }) {
+    function Keypad({ onKeyPress, onNext }) {
       return html`
         <div class="keypad-wrapper">
           ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(k => html`<button class="key-btn" style=${`grid-area: k${k}`} onClick=${() => onKeyPress(k)}>${k}</button>`)}
@@ -2508,7 +2276,7 @@
                 <button class="action-btn" onClick=${handleExport}>Export CSV</button>
                 <button class="action-btn" onClick=${handlePrint}>Print PDF</button>
               </div>
-              <${PhoneKeypad} onKeyPress=${onKeypadPress} onNext=${onKeypadNext} />
+              <${Keypad} onKeyPress=${onKeypadPress} onNext=${onKeypadNext} />
             `}
           </div>
         `;
@@ -2516,8 +2284,7 @@
 
       if (isHistory) {
         return html`
-          <${Header} meta=${meta} setMeta=${setMeta} theme=${theme} toggleTheme=${toggleTheme} viewMode=${viewMode} setViewMode=${setViewMode} />
-          <${TabBar} activeTab=${activeTab} setActiveTab=${setActiveTab} />
+          <${Header} theme=${theme} toggleTheme=${toggleTheme} activeTab=${activeTab} setActiveTab=${setActiveTab} />
           ${toastView}
           <main class="container history-page">
             <${HistoryView} history=${history} onCopy=${entry => copyToStock(entry, false)} />
@@ -2526,24 +2293,14 @@
       }
 
       return html`
-        <${Header} meta=${meta} setMeta=${setMeta} theme=${theme} toggleTheme=${toggleTheme} viewMode=${viewMode} setViewMode=${setViewMode} />
-        
-        <${TabBar} activeTab=${activeTab} setActiveTab=${setActiveTab} />
+        <${Header} theme=${theme} toggleTheme=${toggleTheme} activeTab=${activeTab} setActiveTab=${setActiveTab} />
         ${toastView}
 
-        <main class="container" style="padding-top: 0;">
+        <main class="work">
           ${printHeader}
 
-          <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin-bottom: 24px;">
-            ${totalBoxes}
-
-            <div class="report-actions">
-              ${activeTab === 'shift' ? html`<button class="action-btn primary" onClick=${handleCopyPrevDay}>Copy Prev Day</button>` : null}
-              <button class="action-btn" onClick=${handleSave}>Save Shift</button>
-              <button class="btn btn-danger" onClick=${handleClearAll} style="padding: 10px 18px; font-size: 12px; border-radius: 100px; font-weight: 600; font-family: var(--font-ui); background: var(--red-bg); color: var(--red); border: 1.5px solid transparent;">Reset All</button>
-            </div>
-          </div>
-
+          <section>
+          <${SheetBar} meta=${meta} setMeta=${setMeta} viewMode=${viewMode} setViewMode=${setViewMode} />
           ${errorPrices.length > 0 ? html`
             <div class="error-note" role="status">
               Check Shift Data: ${errorPrices.join(', ')} ${errorPrices.length === 1 ? 'has' : 'have'} more in Minus than in Stock + Activated, so ${errorPrices.length === 1 ? 'it is' : 'they are'} not included in the totals.
@@ -2552,13 +2309,14 @@
 
           ${viewMode === 'table'
             ? html`
-                <div class="table-wrapper" role="grid" aria-label="Lottery inventory input table" style="max-width: ${(!isFloat && !isSales) ? '720px' : '400px'};">
+                <div class="table-wrapper" role="grid" aria-label="Lottery inventory input table">
                   <table class="inv-table">
+                    <colgroup>${(isFloat || isSales ? [22, 44, 34] : [12, 19, 19, 19, 13, 18]).map(w => html`<col style=${`width: ${w}%`} />`)}</colgroup>
                     <thead>
                       <tr>
                         <th class="cell-price" scope="col">Price</th>
                         ${currentFields.map(f => html`<th scope="col">${f.label}</th>`)}
-                        ${(!isFloat && !isSales) ? html`<th scope="col" style="text-align: right;">Total</th>` : null}
+                        ${(!isFloat && !isSales) ? html`<th scope="col" class="sum-cell">Total</th>` : null}
                         <th scope="col" class="value-head">Value</th>
                       </tr>
                     </thead>
@@ -2576,13 +2334,13 @@
                           onCellTap=${handleCellTap}
                         />
                       `)}
-                      <tr class="table-totals-row" style="font-weight: 700; background: var(--inner-box); border-top: 2.5px solid var(--border-md);">
+                      <tr class="table-totals-row">
                         <td class="cell-price">Total</td>
                         ${[totalsRow.totalInput1, totalsRow.totalInput2, totalsRow.totalInput3]
                           .slice(0, currentFields.length)
                           .map(n => html`<td class="total-cell">${n}</td>`)}
-                        ${(!isFloat && !isSales) ? html`<td class="total-cell">${totalsRow.totalClosing}</td>` : null}
-                        <td class="total-cell total-value">$${totalsRow.totalVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                        ${(!isFloat && !isSales) ? html`<td class="total-cell sum-cell">${totalsRow.totalClosing}</td>` : null}
+                        <td class="total-cell total-value">${shortMoney(totalsRow.totalVal)}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -2608,11 +2366,22 @@
           }
 
           <div class="report-actions">
-              <button class="btn btn-ghost" onClick=${handleExport} style="padding: 10px 18px; font-size: 12px; border-radius: 100px; font-weight: 600; font-family: var(--font-ui);">Export CSV</button>
-              <button class="btn btn-ghost" onClick=${handlePrint} style="padding: 10px 18px; font-size: 12px; border-radius: 100px; font-weight: 600; font-family: var(--font-ui);">Print PDF</button>
+            <button class="action-btn" onClick=${handleExport}>Export CSV</button>
+            <button class="action-btn" onClick=${handlePrint}>Print PDF</button>
           </div>
+          </section>
+
+          <aside class="side" aria-label="Totals and keypad">
+            ${totalBoxes}
+            <div class="report-actions">
+              ${activeTab === 'shift' ? html`<button class="action-btn primary" onClick=${handleCopyPrevDay}>Copy Prev Day</button>` : null}
+              <button class="action-btn" onClick=${handleSave}>Save Shift</button>
+              <button class="action-btn danger" onClick=${handleClearAll}>Reset All</button>
+            </div>
+            <${Keypad} onKeyPress=${onKeypadPress} onNext=${onKeypadNext} />
+            <p class="key-hint">You can also type on your keyboard. Enter = Next.</p>
+          </aside>
         </main>
-        <${VirtualKeypad} onKeyPress=${onKeypadPress} onNext=${onKeypadNext} />
       `;
     }
 
