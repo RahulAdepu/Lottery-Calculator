@@ -742,6 +742,76 @@
       max-width: 720px;
     }
 
+    /* Total boxes: a label, the amount, and how it was worked out */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      width: 100%;
+    }
+
+    .stats-grid.two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-width: 460px;
+    }
+
+    @media (max-width: 900px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .stat-card {
+      min-width: 0;
+      padding: 12px 16px;
+      background: var(--card);
+      border: 1px solid var(--border-md);
+      border-radius: var(--radius-md);
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .stat-value,
+    .stat-value input {
+      color: var(--text);
+      font-family: var(--font-num);
+      font-size: 26px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .stat-value.main {
+      color: var(--blue);
+    }
+
+    .stat-value input {
+      width: calc(100% - 20px);
+      padding: 0;
+      background: transparent;
+      border: none;
+      border-bottom: 1px dashed var(--muted);
+      border-radius: 0;
+      outline: none;
+      appearance: textfield;
+      -moz-appearance: textfield;
+    }
+
+    .stat-value input::-webkit-inner-spin-button {
+      display: none;
+    }
+
+    .stat-note {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
     .report-actions {
       display: flex;
       flex-wrap: wrap;
@@ -749,10 +819,6 @@
     }
 
     @media (min-width: 601px) {
-      /* Totals stay side by side; the buttons wrap below when space runs out */
-      .stats-container {
-        min-width: max-content;
-      }
       .report-actions button {
         padding: 10px 12px !important;
       }
@@ -1039,46 +1105,40 @@
 
     /* ============================================================
        PHONE LAYOUT
-       Everything fits on one screen. The table takes whatever height is
-       left and its text scales with it (cqw/cqh = % of the table area).
+       The page scrolls under a pinned tab bar and a floating keypad.
+       svh keeps the keys steady while the browser's bars slide away.
     ============================================================ */
-    html.is-phone,
+    html.is-phone {
+      --key: 42px;
+      --key: clamp(40px, 6.4svh, 54px);
+      --keypad: calc(4 * var(--key) + 31px + env(safe-area-inset-bottom));
+      --topbar: calc(44px + env(safe-area-inset-top));
+      height: auto;
+      scroll-padding: calc(var(--topbar) + 36px) 0 calc(var(--keypad) + 8px);
+    }
+
     html.is-phone body {
       height: auto;
-      min-height: 0;
       padding: 0;
-      overflow: hidden;
     }
 
     .phone {
-      --line: rgba(255, 255, 255, 0.13);
-      --cell: rgba(255, 255, 255, 0.045);
-      position: fixed;
-      inset: 0 0 auto 0;
-      height: 100vh;
-      height: 100dvh;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
-      grid-template-areas: "top" "stats" "note" "sheet" "tools" "keys";
-      padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
-      background: var(--bg);
+      padding: 0 env(safe-area-inset-right) calc(var(--keypad) + 14px) env(safe-area-inset-left);
     }
 
-    .theme-light .phone {
-      --line: rgba(9, 9, 11, 0.13);
-      --cell: rgba(9, 9, 11, 0.035);
+    .phone.no-keys {
+      padding-bottom: 20px;
     }
 
     .p-top {
-      grid-area: top;
       display: flex;
       align-items: center;
-      height: 40px;
-      padding: 0 4px 0 6px;
+      height: var(--topbar);
+      padding: env(safe-area-inset-top) 4px 0 6px;
       background: var(--card);
-      border-bottom: 1px solid var(--line);
-      position: relative;
+      border-bottom: 1px solid var(--border-md);
+      position: sticky;
+      top: 0;
       z-index: 130;
     }
 
@@ -1136,7 +1196,7 @@
       gap: 10px;
       padding: 14px;
       background: var(--card);
-      border-bottom: 1px solid var(--line);
+      border-bottom: 1px solid var(--border-md);
       box-shadow: 0 16px 30px rgba(0, 0, 0, 0.3);
     }
 
@@ -1162,211 +1222,205 @@
       font-size: 14px;
     }
 
-    .p-menu .action-btn.danger {
+    .phone .stats-grid,
+    .phone .stats-grid.two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      max-width: none;
+      padding: 8px 8px 0;
+    }
+
+    .phone .stat-card {
+      padding: 6px 10px;
+      border-radius: 14px;
+    }
+
+    .phone .stat-label {
+      font-size: 11px;
+    }
+
+    .phone .stat-value,
+    .phone .stat-value input {
+      font-size: 19px;
+      line-height: 1.2;
+    }
+
+    .phone .stat-value input {
+      width: calc(100% - 14px);
+    }
+
+    .phone .stat-note {
+      font-size: 10.5px;
+    }
+
+    .phone .report-actions {
+      flex-wrap: nowrap;
+      gap: 6px;
+      padding: 8px;
+    }
+
+    .phone .action-btn {
+      height: 36px;
+      padding: 0 14px;
+    }
+
+    .phone .action-btn.danger {
       background: var(--red-bg);
       color: var(--red);
     }
 
-    .p-menu .short-only {
-      display: none;
-    }
-
-    .p-stats {
-      grid-area: stats;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      height: 38px;
-      padding: 0 8px;
-    }
-
-    .p-stats .stat-card {
-      flex: 1;
-      min-width: 0;
-      padding-right: 8px;
-      line-height: 1.15;
-      white-space: nowrap;
-    }
-
-    .p-stat-label {
-      color: var(--muted);
-      font-size: 11px;
-    }
-
-    .p-stat-value,
-    .p-stat-value input {
-      color: var(--text);
-      font-family: var(--font-num);
-      font-size: 17px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .p-stat-value.main {
-      color: var(--blue);
-    }
-
-    .p-stat-value input {
-      width: calc(100% - 12px);
-      padding: 0;
-      background: transparent;
-      border: none;
-      border-bottom: 1px dashed var(--muted);
-      border-radius: 0;
-      outline: none;
-      appearance: textfield;
-      -moz-appearance: textfield;
-    }
-
-    .p-stat-value input::-webkit-inner-spin-button {
-      display: none;
-    }
-
-    .p-stats .action-btn {
-      height: 30px;
-      padding: 0 11px;
-    }
-
     .phone .error-note {
-      grid-area: note;
-      margin: 0;
-      padding: 2px 8px;
-      max-width: none;
-      border: none;
-      border-radius: 0;
+      margin: 0 8px 10px;
+      padding: 7px 12px;
       font-size: 12px;
-      font-weight: 600;
-      color: var(--red);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .p-table {
-      grid-area: sheet;
-      position: relative;
-      container-type: size;
+      margin: 0 8px;
+      container-type: inline-size;
       overflow: hidden;
+      overflow: clip;
       background: var(--card);
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
+      border: 1px solid var(--border-md);
+      border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
     }
 
     .p-table table {
-      position: absolute;
-      inset: 0;
       width: 100%;
-      height: 100%;
       table-layout: fixed;
-      border-collapse: collapse;
+      border-collapse: separate;
+      border-spacing: 0;
       font-family: var(--font-num);
       font-variant-numeric: tabular-nums;
-      font-size: 16px;
-      font-size: clamp(15px, min(5cqw, 6.2cqh), 26px);
+      font-size: 17px;
+      font-size: clamp(15px, 5cqw, 24px);
       line-height: 1;
     }
 
     .p-table th,
     .p-table td {
-      padding: 0 6px 0 2px;
+      height: 44px;
+      padding: 0 8px 0 0;
       text-align: right;
       white-space: nowrap;
-      overflow: hidden;
     }
 
     .p-table th:first-child,
     .p-table td:first-child {
-      padding: 0 0 0 6px;
+      padding: 0 0 0 8px;
       text-align: left;
     }
 
+    /* Headings stay in view under the tabs while the rows scroll */
     .p-table th {
-      height: 20px;
-      color: var(--muted);
+      position: sticky;
+      top: var(--topbar);
+      z-index: 2;
+      height: 32px;
+      background: var(--inner-box);
+      border-bottom: 1px solid var(--border-md);
+      color: var(--text);
       font-family: var(--font-ui);
       font-size: 11px;
-      font-size: clamp(10px, 3.1cqw, 14px);
-      font-weight: 600;
+      font-size: clamp(10px, 3.2cqw, 14px);
+      font-weight: 700;
     }
 
-    .p-table tbody tr {
-      height: calc((100cqh - 20px) / 10);
-      border-top: 1px solid var(--line);
+    .p-table tbody tr:not(:first-child) td {
+      border-top: 1px solid var(--border);
     }
 
     .p-table tbody td:first-child {
-      font-size: 0.9em;
-      color: var(--muted);
-      font-weight: 600;
+      font-size: 0.85em;
+      font-weight: 700;
     }
 
     .p-table .p-cell {
-      background: var(--cell);
-      border-left: 1px solid var(--line);
-      border-right: 1px solid var(--line);
-      color: var(--text);
+      padding: 0 2px;
       cursor: pointer;
-      font-weight: 500;
       outline: none;
       user-select: none;
       -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .pill {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      height: 36px;
+      padding: 0 5px;
+      background: var(--inner-box);
+      border: 1px solid var(--border-md);
+      border-radius: 11px;
+      color: var(--hint);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .pill b {
+      font-weight: 600;
+    }
+
+    .filled .pill {
+      color: var(--text);
     }
 
     .p-table .on td {
       background: var(--blue-bg);
     }
 
-    .p-table .on td:first-child {
-      color: var(--blue);
-    }
-
-    .p-table .p-cell.active {
+    .p-table .active .pill {
       background: var(--card);
-      box-shadow: inset 0 0 0 2px var(--blue);
+      border-color: var(--blue);
+      box-shadow: 0 0 0 1px var(--blue), 0 0 10px var(--blue-glow);
+      color: var(--text);
     }
 
-    .p-table .p-cell.is-error,
-    .p-table .is-err {
+    .p-table .is-error .pill {
       background: var(--red-bg);
+      border-color: var(--red);
       color: var(--red);
     }
 
-    .p-table .p-total {
+    .p-table .p-total,
+    .p-table .p-value {
+      color: var(--hint);
       font-weight: 600;
     }
 
-    .p-table .p-value {
-      color: var(--muted);
+    .p-table .used .p-total,
+    .p-table .used .p-value {
+      color: var(--text);
     }
 
-    .p-table .p-sum {
+    .p-table .used .is-err {
+      color: var(--red);
+    }
+
+    .p-table .p-sum td {
       background: var(--inner-box);
-      border-top: 2px solid var(--muted);
       font-weight: 700;
     }
 
+    .p-table tbody .p-sum td {
+      border-top: 2px solid var(--border-md);
+    }
+
     .p-table .p-sum td:first-child {
-      color: var(--text);
       font-family: var(--font-ui);
-      font-size: 0.85em;
     }
 
     .p-table .p-sum .p-value {
       color: var(--blue);
     }
 
-    .p-cards,
-    .p-history {
-      grid-area: sheet;
-      min-height: 0;
-      overflow-y: auto;
-      padding: 8px;
-      -webkit-overflow-scrolling: touch;
+    .p-cards {
+      padding: 0 8px;
     }
 
     .p-history {
-      grid-row: 2 / -1;
-      padding: 12px 10px max(16px, env(safe-area-inset-bottom));
+      padding: 12px 10px;
     }
 
     .p-cards .inv-cards-grid {
@@ -1380,25 +1434,20 @@
     }
 
     .p-tools {
-      grid-area: tools;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      padding: 4px 6px 0;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 12px 8px 0;
     }
 
     .p-tools .action-btn {
-      height: 28px;
-      padding: 0;
-      border-radius: 8px;
-      background: transparent;
-      border: 1px solid var(--line);
+      height: 40px;
+      background: var(--card);
+      border: 1px solid var(--border-md);
       color: var(--text);
     }
 
     .phone .keypad-wrapper {
-      grid-area: keys;
-      position: static;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       grid-template-areas:
@@ -1406,29 +1455,25 @@
         "k4 k5 k6 clr"
         "k7 k8 k9 next"
         "k0 k0 k0 next";
-      grid-auto-rows: 42px;
-      grid-auto-rows: clamp(38px, 7dvh, 60px);
-      gap: 4px;
-      padding: 4px 6px max(6px, env(safe-area-inset-bottom));
-      background: transparent;
-      border: none;
-      box-shadow: none;
+      grid-auto-rows: var(--key);
+      gap: 5px;
+      padding: 8px 8px calc(7px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border-md);
+      border-radius: 20px 20px 0 0;
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.14);
     }
 
     .phone .key-btn {
       height: auto;
       padding: 0;
-      border-radius: 10px;
       font-family: var(--font-num);
       font-size: 22px;
-      font-weight: 500;
       -webkit-tap-highlight-color: transparent;
     }
 
     .phone .key-btn.word {
       color: var(--muted);
       font-size: 15px;
-      font-weight: 600;
       text-transform: uppercase;
     }
 
@@ -1438,23 +1483,20 @@
     }
 
     .phone .toast {
-      top: calc(env(safe-area-inset-top) + 48px);
+      top: calc(var(--topbar) + 8px);
+      z-index: 125;
     }
 
-    /* Very short phones: two rows of keys, extra actions move to the menu */
-    @media (max-height: 551px) and (orientation: portrait) {
-      .p-tools {
-        display: none;
-      }
-      .p-menu .short-only {
-        display: block;
+    /* Very short phones: two rows of keys leave more room for the table */
+    @media (max-height: 540px) and (orientation: portrait) {
+      html.is-phone {
+        --keypad: calc(2 * var(--key) + 21px + env(safe-area-inset-bottom));
       }
       .phone .keypad-wrapper {
         grid-template-columns: repeat(7, 1fr);
         grid-template-areas:
           "k1 k2 k3 k4 k5 del next"
           "k6 k7 k8 k9 k0 clr next";
-        grid-auto-rows: 42px;
       }
       .phone .key-btn.word,
       .phone .key-btn.next-btn {
@@ -1462,40 +1504,27 @@
       }
     }
 
-    /* Phone on its side: table on the left, keys on the right */
+    /* Phone on its side: the page scrolls on the left, keys float on the right */
     @media (orientation: landscape) {
-      .phone {
-        grid-template-columns: minmax(0, 1fr) clamp(220px, 34vw, 300px);
-        grid-template-rows: auto auto auto auto minmax(0, 1fr);
-        grid-template-areas:
-          "top top"
-          "sheet stats"
-          "sheet note"
-          "sheet tools"
-          "sheet keys";
+      html.is-phone {
+        --keypad: 0px;
+        --side: calc(clamp(210px, 32vw, 280px) + env(safe-area-inset-right));
       }
-      .p-top {
-        height: 36px;
+      .phone:not(.no-keys) {
+        padding-right: var(--side);
       }
-      .menu-btn {
-        height: 35px;
-      }
-      .p-stats {
-        gap: 2px;
-      }
-      .p-stats .action-btn {
-        padding: 0 8px;
-        font-size: 11px;
-      }
-      .p-stat-value,
-      .p-stat-value input {
-        font-size: 14px;
-      }
-      .p-history {
-        grid-column: 1 / -1;
+      .phone:not(.no-keys) .p-top {
+        margin-right: calc(-1 * var(--side));
       }
       .phone .keypad-wrapper {
+        top: var(--topbar);
+        left: auto;
+        width: var(--side);
         grid-auto-rows: minmax(0, 1fr);
+        padding-right: calc(8px + env(safe-area-inset-right));
+        border-top: none;
+        border-left: 1px solid var(--border-md);
+        border-radius: 0;
       }
     }
 
@@ -1527,7 +1556,6 @@
       .keypad-wrapper,
       .report-actions,
       .p-top,
-      .p-stats,
       .p-tools,
       .p-backdrop,
       .toast,
@@ -1537,55 +1565,29 @@
       .print-header {
         display: block;
       }
-      html.is-phone body {
-        overflow: visible;
+      .phone .stats-grid {
+        padding: 0 0 16px;
       }
       .phone {
-        --line: #999999;
-        --cell: #ffffff;
-        position: static;
-        display: block;
-        height: auto;
+        padding: 0;
       }
       .phone .keypad-wrapper {
         display: none !important;
       }
       .p-table {
         container-type: normal;
+        margin: 0;
         overflow: visible;
       }
       .p-table table {
-        position: static;
-        height: auto;
         font-size: 16px;
       }
-      .p-table th,
-      .p-table td {
-        height: 32px;
-        font-size: inherit;
+      .p-table th {
+        position: static;
+        font-size: 14px;
       }
-      .p-table .p-cell.active {
-        box-shadow: none;
-      }
-      .p-cards {
-        overflow: visible;
-      }
-      .container {
-        max-width: none;
-        padding: 0;
-      }
-      .table-wrapper,
-      .inv-cards-grid {
-        margin-bottom: 0;
-        overflow: visible;
-      }
-      .cell-input.active,
-      .card-field.active {
-        border-color: var(--border);
-      }
-      .inv-table tr,
-      .denom-card {
-        break-inside: avoid;
+      .p-table .active .pill {
+        border-color: var(--border-md);
       }
     }
   </style>
@@ -2011,6 +2013,45 @@
       `;
     }
 
+    /* ── Components: Total boxes ───────────────────────────────── */
+    // Shift Data shows all four. The other tabs show the two they are about.
+    function TotalBoxes({ activeTab, shiftTotal, floatTotal, salesTotal, calculatedSalesTotal, manualSales, setManualSales }) {
+      const shiftValue = shiftTotal + floatTotal;
+      const box = (label, value, note, main) => html`
+        <div class="stat-card">
+          <div class="stat-label">${label}</div>
+          <div class=${'stat-value' + (main ? ' main' : '')}><span style=${fitText(shortMoney(value), 9)}>${shortMoney(value)}</span></div>
+          <div class="stat-note">${note}</div>
+        </div>
+      `;
+      const safe = box('Safe count', shiftTotal, 'Stock + Activated − Minus');
+      const previousDay = main => box('Previous day total', shiftValue + salesTotal, `Shift ${shortMoney(shiftValue)} + Sales ${shortMoney(salesTotal)}`, main);
+
+      if (activeTab === 'float') {
+        return html`<div class="stats-grid two">${box('Float value', floatTotal, 'Float Sheet total', true)}${safe}</div>`;
+      }
+      if (activeTab === 'sales') {
+        return html`
+          <div class="stats-grid two">
+            ${previousDay(true)}
+            <div class="stat-card">
+              <div class="stat-label">Total sales</div>
+              <div class="stat-value">$<input type="number" step="0.01" inputmode="decimal" placeholder=${shortMoney(calculatedSalesTotal).slice(1)} value=${manualSales} onInput=${e => setManualSales(e.target.value)} aria-label="Manual Total Sales input" /></div>
+              <div class="stat-note">Tap to type your own total</div>
+            </div>
+          </div>
+        `;
+      }
+      return html`
+        <div class="stats-grid">
+          ${box('Shift value', shiftValue, `Safe ${shortMoney(shiftTotal)} + Float ${shortMoney(floatTotal)}`, true)}
+          ${safe}
+          ${previousDay(false)}
+          ${box('Total sales', salesTotal, 'From Daily Sales')}
+        </div>
+      `;
+    }
+
     /* ── Components: Virtual Keypad ──────────────────────────────── */
     function VirtualKeypad({ onKeyPress, onNext }) {
       return html`
@@ -2050,7 +2091,7 @@
 
     // Column widths (%) and how many characters fit in each at full text size
     const PHONE_COLS = {
-      shift: { widths: [14, 14.5, 17, 14.5, 16, 24], input: 3.7, total: 4, value: 7 },
+      shift: { widths: [13.5, 15.5, 17, 15.5, 14, 24.5], input: 3.3, total: 3.7, value: 7 },
       single: { widths: [24, 36, 40], input: 10, value: 12 },
     };
 
@@ -2076,25 +2117,25 @@
                 const used = hasNumbers({ [d]: row });
                 const r = calcRow(d, row, isFloat, isSales);
                 const isError = !!r?.isError;
-                const total = !used ? '' : isError ? 'ERR' : r.closing;
-                const value = !used || !r ? '' : isError ? '' : shortMoney(r.value);
+                const total = isError ? 'ERR' : (r?.closing ?? 0);
+                const value = isError ? 'ERR' : shortMoney(r?.value ?? 0);
                 return html`
-                  <tr key=${d} class=${activeDenom === d ? 'on' : ''}>
+                  <tr key=${d} class=${(activeDenom === d ? 'on' : '') + (used ? ' used' : '')}>
                     <td>$${d}</td>
                     ${fields.map(f => {
                       const isActive = activeDenom === d && activeField === f.key;
-                      const text = row[f.key] ?? '';
+                      const text = row[f.key] || '0';
                       return html`
                         <td
-                          class=${'p-cell' + (isActive ? ' active' : '') + (isError && f.key === 'sold' ? ' is-error' : '')}
+                          class=${'p-cell' + (row[f.key] ? ' filled' : '') + (isActive ? ' active' : '') + (isError && f.key === 'sold' ? ' is-error' : '')}
                           tabIndex="0"
-                          aria-label=${`${f.label} for $${d}: ${text || 0}`}
+                          aria-label=${`${f.label} for $${d}: ${text}`}
                           onClick=${() => onCellTap(d, f.key)}
-                          onFocus=${() => onCellTap(d, f.key)}><span style=${fitText(text, cols.input)}>${text}</span></td>
+                          onFocus=${() => onCellTap(d, f.key)}><span class="pill"><b style=${fitText(text, cols.input)}>${text}</b></span></td>
                       `;
                     })}
                     ${isShift ? html`<td class=${'p-total' + (isError ? ' is-err' : '')}><span style=${fitText(total, cols.total)}>${total}</span></td>` : null}
-                    <td class="p-value"><span style=${fitText(value, cols.value)}>${value}</span></td>
+                    <td class=${'p-value' + (isError ? ' is-err' : '')}><span style=${fitText(value, cols.value)}>${value}</span></td>
                   </tr>
                 `;
               })}
@@ -2121,7 +2162,7 @@
       `;
     }
 
-    function PhoneTop({ activeTab, setActiveTab, meta, setMeta, theme, toggleTheme, viewMode, setViewMode, actions }) {
+    function PhoneTop({ activeTab, setActiveTab, meta, setMeta, theme, toggleTheme, viewMode, setViewMode }) {
       const [open, setOpen] = useState(false);
       const run = action => () => { setOpen(false); action(); };
       const isHistory = activeTab === 'history';
@@ -2143,13 +2184,9 @@
                 <input class="topbar-input" type="text" placeholder="Name" autocomplete="off" aria-label="Cashier name" value=${meta.cashier || ''} onInput=${e => setMeta({ ...meta, cashier: e.target.value })} />
               </label>
               ${!isHistory ? html`
-                <button class="action-btn short-only" onClick=${run(actions.save)}>Save Shift</button>
-                <button class="action-btn short-only" onClick=${run(actions.exportCSV)}>Export CSV</button>
-                <button class="action-btn short-only" onClick=${run(actions.print)}>Print PDF</button>
                 <button class="action-btn" onClick=${run(() => setViewMode(viewMode === 'table' ? 'card' : 'table'))}>${viewMode === 'table' ? 'Card view' : 'Table view'}</button>
               ` : null}
               <button class="action-btn" onClick=${run(toggleTheme)}>${theme === 'dark' ? 'Light theme' : 'Dark theme'}</button>
-              ${!isHistory ? html`<button class="action-btn danger" onClick=${run(actions.reset)}>Reset All</button>` : null}
             </div>
           ` : null}
         </header>
@@ -2251,7 +2288,7 @@
         const cell = document.querySelector('.cell-input.active, .p-cell.active, .card-field.active');
         if (!cell) return;
         cell.focus({ preventScroll: true });
-        cell.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        cell.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: isPhone ? 'smooth' : 'auto' });
       }, [activeDenomIdx, activeField]);
 
       // Physical keyboard: digits, Backspace, Delete (clear) and Enter (next)
@@ -2274,6 +2311,8 @@
       }, []);
 
       const handleCellTap = (denom, field) => {
+        // On a phone, a half-hidden row slides into view when tapped
+        focusActiveCell.current = isPhone;
         setActiveDenomIdx(DENOMS.indexOf(denom));
         setActiveField(field);
       };
@@ -2408,8 +2447,6 @@
         };
       }, [currentState, isFloat, isSales]);
 
-      const totalValue = isSales ? (shiftTotal + floatTotal + salesTotal) : (isFloat ? floatTotal : (shiftTotal + floatTotal));
-
       // Rows sold below zero are left out of every total that includes shift data
       const errorPrices = DENOMS.filter(d => calcRow(d, state[d]).isError).map(d => '$' + d);
 
@@ -2424,6 +2461,8 @@
       const isPhone = useMedia(PHONE_QUERY);
       useEffect(() => { document.documentElement.classList.toggle('is-phone', isPhone); }, [isPhone]);
 
+      const totalBoxes = html`<${TotalBoxes} activeTab=${activeTab} shiftTotal=${shiftTotal} floatTotal=${floatTotal} salesTotal=${salesTotal}
+        calculatedSalesTotal=${calculatedSalesTotal} manualSales=${manualSales} setManualSales=${setManualSales} />`;
       const toastView = toast ? html`<div class="toast" role="status">${toast}</div>` : null;
 
       const printHeader = html`
@@ -2435,32 +2474,22 @@
       `;
 
       if (isPhone) {
-        const actions = { save: handleSave, exportCSV: handleExport, print: handlePrint, reset: handleClearAll };
         const errorNote = errorPrices.length > 0
           ? html`<div class="error-note" role="status">${errorPrices.join(', ')} below zero, not in totals</div>` : null;
-        const salesHint = shortMoney(calculatedSalesTotal).slice(1);
-        const firstLabel = isSales ? 'Prev day total' : isFloat ? 'Float value' : 'Shift value';
         return html`
-          <div class="phone">
+          <div class=${'phone' + (isHistory ? ' no-keys' : '')}>
             <${PhoneTop} activeTab=${activeTab} setActiveTab=${setActiveTab} meta=${meta} setMeta=${setMeta}
-              theme=${theme} toggleTheme=${toggleTheme} viewMode=${viewMode} setViewMode=${setViewMode} actions=${actions} />
+              theme=${theme} toggleTheme=${toggleTheme} viewMode=${viewMode} setViewMode=${setViewMode} />
             ${toastView}
             ${isHistory ? html`
               <main class="p-history"><${HistoryView} history=${history} onCopy=${entry => copyToStock(entry, false)} /></main>
             ` : html`
               ${printHeader}
-              <div class="p-stats">
-                <div class="stat-card">
-                  <div class="p-stat-label">${firstLabel}</div>
-                  <div class="p-stat-value main"><span style=${fitText(shortMoney(totalValue), 9)}>${shortMoney(totalValue)}</span></div>
-                </div>
-                <div class="stat-card">
-                  <div class="p-stat-label">${isSales ? 'Total sales' : 'Safe count'}</div>
-                  ${isSales
-                    ? html`<div class="p-stat-value">$<input type="number" step="0.01" inputmode="decimal" placeholder=${salesHint} value=${manualSales} onInput=${e => setManualSales(e.target.value)} aria-label="Manual Total Sales input" /></div>`
-                    : html`<div class="p-stat-value"><span style=${fitText(shortMoney(shiftTotal), 9)}>${shortMoney(shiftTotal)}</span></div>`}
-                </div>
+              ${totalBoxes}
+              <div class="report-actions">
                 ${activeTab === 'shift' ? html`<button class="action-btn primary" onClick=${handleCopyPrevDay}>Copy Prev Day</button>` : null}
+                <button class="action-btn" onClick=${handleSave}>Save Shift</button>
+                <button class="action-btn danger" onClick=${handleClearAll}>Reset All</button>
               </div>
               ${errorNote}
               ${viewMode === 'table' ? html`
@@ -2476,7 +2505,6 @@
                 </div></div>
               `}
               <div class="p-tools">
-                <button class="action-btn" onClick=${handleSave}>Save Shift</button>
                 <button class="action-btn" onClick=${handleExport}>Export CSV</button>
                 <button class="action-btn" onClick=${handlePrint}>Print PDF</button>
               </div>
@@ -2507,43 +2535,7 @@
           ${printHeader}
 
           <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin-bottom: 24px;">
-            <div class="stats-container" style="display: flex; gap: 16px; flex-wrap: wrap; flex: 1;">
-              <div class="stat-card" style="background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px 24px; min-width: 200px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);">
-                <div style="font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">
-                  ${isSales ? "Previous Day Total" : (isFloat ? "Total Float Value" : "Total Shift Value")}
-                </div>
-                <div style="font-family: var(--font-mono); font-size: 26px; font-weight: 700; color: var(--blue);">
-                  $${totalValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </div>
-              </div>
-
-              <div class="stat-card" style="background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px 24px; min-width: 200px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02); display: flex; flex-direction: column; justify-content: center;">
-                <div style="font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">
-                  ${isSales ? "Total Sales" : "Total Safe Count"}
-                </div>
-                ${isSales
-                  ? html`
-                      <div style="display: flex; align-items: center; position: relative;">
-                        <span style="font-family: var(--font-mono); font-size: 26px; font-weight: 700; color: var(--text); margin-right: 4px;">$</span>
-                        <input 
-                          type="number" 
-                          step="0.01" 
-                          placeholder=${calculatedSalesTotal.toFixed(2)}
-                          value=${manualSales} 
-                          onInput=${e => setManualSales(e.target.value)} 
-                          style="background: transparent; border: none; border-bottom: 1.5px dashed var(--border-md); font-family: var(--font-mono); font-size: 26px; font-weight: 700; color: var(--text); width: 100%; outline: none; padding: 0;"
-                          aria-label="Manual Total Sales input"
-                        />
-                      </div>
-                    `
-                  : html`
-                      <div style="font-family: var(--font-mono); font-size: 26px; font-weight: 700; color: var(--text);">
-                        $${shiftTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </div>
-                    `
-                }
-              </div>
-            </div>
+            ${totalBoxes}
 
             <div class="report-actions">
               ${activeTab === 'shift' ? html`<button class="action-btn primary" onClick=${handleCopyPrevDay}>Copy Prev Day</button>` : null}

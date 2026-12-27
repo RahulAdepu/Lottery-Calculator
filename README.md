@@ -25,8 +25,8 @@ A modern, mobile-friendly web application for lottery retailers to calculate and
 
 ### 📱 Responsive Design
 - **Desktop**: Full table view with complete data visibility
-- **Phone**: The whole table, totals and keypad fit on one screen with no scrolling, from 320px wide up, upright or sideways. Text and rows grow to fill the space.
-- **Phone menu (☰)**: Date, cashier, card view, theme and Reset All. On very short screens it also holds Save, Export and Print.
+- **Phone**: The page scrolls under pinned tabs and a floating keypad. Column headings stay in view, and the active box slides clear of the keypad. Sideways, the keypad floats on the right.
+- **Phone menu (☰)**: Date, cashier, card view and theme.
 - Virtual numeric keypad optimized for data entry
 - Smooth transitions between denominations
 
@@ -39,7 +39,11 @@ A modern, mobile-friendly web application for lottery retailers to calculate and
 - Instant closing inventory calculations (Stock + Activated - Sold)
 - Automatic value calculations (closing inventory × denomination)
 - Error detection for negative inventory, with a warning when a row is left out of the totals
-- Running totals for all modes
+- Running totals for all modes. Shift Data shows four boxes, each with its working underneath:
+  - **Shift value** = Safe count + Float value
+  - **Safe count** = value of Stock + Activated − Minus
+  - **Previous day total** = Shift value + Total sales
+  - **Total sales** = from Daily Sales (the typed-in total, if there is one)
 
 ### 🎨 Modern UI
 - Dark theme with green accent colors
