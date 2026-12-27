@@ -13,7 +13,7 @@ A modern, mobile-friendly web application for lottery retailers to calculate and
 - Automatic save to browser's localStorage
 - Separate state management for each mode
 - Metadata storage (date and cashier name)
-- No backend required — works completely offline
+- No backend required — works offline after the first visit
 
 ### 📱 Responsive Design
 - **Desktop**: Full table view with complete data visibility
@@ -22,14 +22,14 @@ A modern, mobile-friendly web application for lottery retailers to calculate and
 - Smooth transitions between denominations
 
 ### 📤 Export & Print
-- **CSV Export**: Download data for spreadsheet applications
+- **CSV Export**: Date, cashier, quantities, values and any error rows for the current tab
 - **Print to PDF**: Generate physical reports with formatting
-- Properly formatted headers with date and cashier information
+- Printed in black on white with the date and cashier at the top
 
 ### 🎯 Real-Time Calculations
 - Instant closing inventory calculations (Stock + Activated - Sold)
 - Automatic value calculations (closing inventory × denomination)
-- Error detection for negative inventory
+- Error detection for negative inventory, with a warning when a row is left out of the totals
 - Running totals for all modes
 
 ### 🎨 Modern UI
@@ -67,7 +67,10 @@ The calculator supports lottery ticket denominations:
 - **Templating**: htm (JSX-like syntax)
 - **Storage**: Browser localStorage API
 - **CSS**: Modern CSS with CSS custom properties (variables)
-- **Fonts**: Google Fonts (DM Mono, Sora)
+- **Fonts**: Google Fonts (DM Mono, Outfit), with system fonts when offline
+- **Offline**: Service worker (`sw.js`) and local copies of the libraries in `lib/`
+
+When deploying, upload `index.html`, `sw.js` and the whole `lib/` folder together.
 
 ### Architecture
 - Single-page application (SPA) with no build step
@@ -84,15 +87,18 @@ The application uses these localStorage keys:
 - `lotto_v2_meta`: Metadata (date, cashier)
 - `lotto_v2_tab`: Currently active tab
 - `lotto_v2_viewMode`: Currently active view mode
+- `lotto_v2_manual_sales`: Typed-in sales total
+- `lotto_v2_theme`: Dark or light theme
 
 **Note**: Clearing browser data or localStorage will reset all entries.
 
 ## Keyboard & Input
 
 - **Virtual Keypad**: Click buttons or use keyboard numbers
-- **CLR**: Clear current field
-- **DEL**: Delete last digit
-- **Next**: Move to next field or denomination
+- **CLR** (keyboard: Delete): Clear current field
+- **DEL** (keyboard: Backspace): Delete last digit
+- **Next** (keyboard: Enter): Move to next field or denomination
+- **Reset All**: Clears the numbers on all three tabs; date and cashier are kept
 - **Direct Click**: Click any cell to select it
 
 ## Troubleshooting

@@ -83,6 +83,11 @@
       height: 100%;
     }
 
+    /* Keep focused cells clear of the sticky header and fixed keypad */
+    html {
+      scroll-padding: 130px 0 320px;
+    }
+
     body {
       font-family: var(--font-ui);
       background: var(--bg);
@@ -710,6 +715,46 @@
       font-weight: 700;
     }
 
+    .inv-table .value-head {
+      text-align: right;
+      padding-right: 20px;
+    }
+
+    .inv-table .total-cell {
+      text-align: right;
+      padding: 12px 16px;
+      font-family: var(--font-mono);
+      font-size: 15px;
+    }
+
+    .inv-table .total-value {
+      color: var(--blue);
+      padding-right: 20px;
+    }
+
+    .error-note {
+      background: var(--red-bg);
+      border: 1px solid var(--red);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.4;
+      padding: 10px 14px;
+      margin: -12px 0 20px;
+      max-width: 720px;
+    }
+
+    .report-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .print-header {
+      display: none;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
     /* ============================================================
        VIEW SELECTOR PILLS
     ============================================================ */
@@ -912,23 +957,31 @@
       .inv-table td {
         padding: 4px 2px;
       }
+      .inv-table .total-cell {
+        padding: 10px 6px 10px 2px;
+        font-size: 12px;
+      }
+      .inv-table .value-head,
+      .inv-table .total-value {
+        padding-right: 4px;
+      }
       .cell-price {
         width: 35px !important;
         font-size: 12px;
         padding-left: 4px !important;
       }
       .cell-input {
-        width: 54px !important;
+        width: 48px !important;
         padding: 6px 4px;
         font-size: 13px;
       }
       .cell-result {
-        width: 55px !important;
-        font-size: 13px;
+        width: 44px !important;
+        font-size: 12px;
       }
       .cell-value {
         width: 65px !important;
-        font-size: 13px;
+        font-size: 12px;
         padding-right: 4px !important;
       }
       /* Card View mobile adjustments to fit exactly on screen */
@@ -987,40 +1040,65 @@
         min-width: 130px !important;
         flex: 1 !important;
       }
+      .stat-card > div:last-child,
+      .stat-card span,
+      .stat-card input {
+        font-size: 18px !important;
+      }
       .stats-container {
         gap: 8px !important;
       }
     }
 
-    /* Print styling resets */
+    /* Print: black on white in either theme, without on-screen controls */
     @media print {
+      body,
+      body.theme-light {
+        --bg: #ffffff;
+        --card: #ffffff;
+        --inner-box: #ffffff;
+        --border: #cccccc;
+        --border-md: #999999;
+        --text: #000000;
+        --muted: #333333;
+        --hint: #555555;
+        --blue: #000000;
+        --blue-bg: #ffffff;
+        --blue-glow: transparent;
+        --red: #b91c1c;
+        --red-bg: #ffffff;
+        padding: 0;
+      }
+      * {
+        transition: none !important;
+        box-shadow: none !important;
+      }
       .topbar,
       .tab-bar,
       .keypad-wrapper,
-      .menu-dot-btn {
+      .report-actions,
+      #error-console {
         display: none !important;
       }
-      body {
-        background: #ffffff !important;
-        color: #000000 !important;
+      .print-header {
+        display: block;
+      }
+      .container {
+        max-width: none;
         padding: 0;
       }
-      .denom-grid {
-        display: block;
-        margin: 0;
+      .table-wrapper,
+      .inv-cards-grid {
+        margin-bottom: 0;
+        overflow: visible;
       }
+      .cell-input.active,
+      .card-field.active {
+        border-color: var(--border);
+      }
+      .inv-table tr,
       .denom-card {
-        page-break-inside: avoid;
-        margin-bottom: 20px;
-        border: 1px solid #ccc !important;
-        background: #fff !important;
-      }
-      .inner-value-box,
-      .inner-box-input,
-      .inner-stat-box,
-      .bar-chart-container {
-        background: #fff !important;
-        border: 1px solid #ddd !important;
+        break-inside: avoid;
       }
     }
   </style>
@@ -1043,10 +1121,15 @@
   <!-- Preact mount target -->
   <div id="app"></div>
 
+  <!-- Preact 10.19.6 and htm 3.1.1, served locally so the app works offline -->
+  <script src="lib/preact.umd.js"></script>
+  <script src="lib/preact-hooks.umd.js"></script>
+  <script src="lib/htm.umd.js"></script>
+
   <script type="module">
-    import { h, render } from 'https://esm.sh/preact@10.19.6';
-    import { useState, useEffect, useMemo } from 'https://esm.sh/preact@10.19.6/hooks';
-    import htm from 'https://esm.sh/htm@3.1.1';
+    const { h, render } = window.preact;
+    const { useState, useEffect, useMemo, useRef } = window.preactHooks;
+    const htm = window.htm;
 
     const html = htm.bind(h);
 
@@ -1058,6 +1141,10 @@
     const LS_META = 'lotto_v2_meta';
     const LS_TAB = 'lotto_v2_tab';
     const LS_THEME = 'lotto_v2_theme';
+    const LS_VIEW = 'lotto_v2_viewMode';
+    const LS_MANUAL_SALES = 'lotto_v2_manual_sales';
+
+    const TAB_NAMES = { shift: 'Shift Data', float: 'Float Sheet', sales: 'Daily Sales' };
 
     const SHIFT_FIELDS = [
       { key: 'stock', label: "Stock" },
@@ -1090,27 +1177,57 @@
       return { st: stock, act: activated, sl: sold, closing, isError: closing < 0, value: closing * denom };
     }
 
-    function exportCSV(state, meta, activeTab, overrideTotal) {
+    function csvCell(value) {
+      let text = String(value ?? '');
+      // Stop spreadsheets from running typed text as a formula
+      if (typeof value === 'string' && /^[=+\-@\t\r]/.test(text)) text = "'" + text;
+      return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+    }
+
+    function exportCSV(state, meta, activeTab, fields, manualTotal) {
       const isFloat = activeTab === 'float';
       const isSales = activeTab === 'sales';
-      const date = meta.date || 'N/A';
-      const rows = [['Price', 'Value']];
+      const isShift = !isFloat && !isSales;
+      const qty = (d, key) => parseInt(state[d]?.[key], 10) || 0;
+      const blanks = Array(fields.length + (isShift ? 1 : 0)).fill('');
+
+      const rows = [
+        ['Report', TAB_NAMES[activeTab]],
+        ['Date', meta.date || ''],
+        ['Cashier', meta.cashier || ''],
+        [],
+        ['Price', ...fields.map(f => f.label), ...(isShift ? ['Total'] : []), 'Value'],
+      ];
       let grand = 0;
+      const errors = [];
       DENOMS.forEach(d => {
         const r = calcRow(d, state[d], isFloat, isSales);
-        if (r && !r.isError) { grand += r.value; rows.push([`$${d}`, r.value]); }
+        const isError = !!r?.isError;
+        if (isError) errors.push('$' + d);
+        else grand += r?.value ?? 0;
+        rows.push([
+          '$' + d,
+          ...fields.map(f => qty(d, f.key)),
+          ...(isShift ? [isError ? 'ERROR' : r.closing] : []),
+          isError ? 'ERROR' : (r?.value ?? 0),
+        ]);
       });
-      if (isSales && overrideTotal !== '' && overrideTotal != null) {
-        rows.push(['Manual Override Total', parseFloat(overrideTotal) || 0]);
-        grand = parseFloat(overrideTotal) || 0;
+      if (isSales && manualTotal !== '' && manualTotal != null) {
+        rows.push(['Calculated Total', ...blanks, grand]);
+        rows.push(['Manual Total', ...blanks, parseFloat(manualTotal) || 0]);
+      } else {
+        rows.push(['Total', ...blanks, grand]);
       }
-      rows.push(['Total', grand]);
-      const csv = rows.map(r => r.join(',')).join('\n');
-      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      if (errors.length) rows.push(['Warning', 'Rows with errors are not included in the total: ' + errors.join(' ')]);
+
+      const csv = '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      const datePart = (meta.date || '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'undated';
       const link = document.createElement('a');
       link.href = url;
-      link.download = `report-${date}.csv`;
+      link.download = `lottery-${activeTab}-${datePart}.csv`;
       link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     /* ── Components: Header ────────────────────────────────────── */
@@ -1241,7 +1358,7 @@
         if (isActive) className += ' active';
 
         return html`
-          <div class=${className} onClick=${(e) => { e.stopPropagation(); onCellTap(denom, fieldDef.key); }}>
+          <div class=${className} tabIndex="0" onFocus=${() => onCellTap(denom, fieldDef.key)} onClick=${(e) => { e.stopPropagation(); onCellTap(denom, fieldDef.key); }}>
             <label class="card-label">${fieldDef.label}</label>
             <span class="card-input">${val !== undefined && val !== '' ? val : '0'}</span>
           </div>
@@ -1303,7 +1420,7 @@
     function App() {
       const [activeTab, setActiveTab] = useState(() => localStorage.getItem(LS_TAB) || 'shift');
       const [theme, setTheme] = useState(() => localStorage.getItem(LS_THEME) || 'dark');
-      const [viewMode, setViewMode] = useState('table');
+      const [viewMode, setViewMode] = useState(() => localStorage.getItem(LS_VIEW) === 'card' ? 'card' : 'table');
       const [state, setState] = useState(() => {
         try {
           const val = localStorage.getItem(LS_STATE);
@@ -1329,14 +1446,16 @@
         } catch { return {}; }
       });
       const [activeDenomIdx, setActiveDenomIdx] = useState(0);
-      const [activeField, setActiveField] = useState('stock');
-      const [manualSales, setManualSales] = useState(() => localStorage.getItem('lotto_v2_manual_sales') || '');
+      const [selectedField, setActiveField] = useState('stock');
+      const [manualSales, setManualSales] = useState(() => localStorage.getItem(LS_MANUAL_SALES) || '');
  
       const isFloat = activeTab === 'float';
       const isSales = activeTab === 'sales';
       const currentState = isSales ? salesState : (isFloat ? floatState : state);
       const setCurrentState = isSales ? setSalesState : (isFloat ? setFloatState : setState);
       const currentFields = isSales ? SALES_FIELDS : (isFloat ? FLOAT_FIELDS : SHIFT_FIELDS);
+      // The selected field may not exist on this tab, so fall back to the tab's first field
+      const activeField = currentFields.some(f => f.key === selectedField) ? selectedField : currentFields[0].key;
  
       useEffect(() => { localStorage.setItem(LS_STATE, JSON.stringify(state)); }, [state]);
       useEffect(() => { localStorage.setItem(LS_FLOAT_STATE, JSON.stringify(floatState)); }, [floatState]);
@@ -1344,8 +1463,8 @@
       useEffect(() => { localStorage.setItem(LS_META, JSON.stringify(meta)); }, [meta]);
       useEffect(() => { localStorage.setItem(LS_TAB, activeTab); }, [activeTab]);
       useEffect(() => { localStorage.setItem(LS_THEME, theme); document.body.className = theme === 'light' ? 'theme-light' : ''; }, [theme]);
-      useEffect(() => { localStorage.setItem('lotto_v2_viewMode', viewMode); }, [viewMode]);
-      useEffect(() => { localStorage.setItem('lotto_v2_manual_sales', manualSales); }, [manualSales]);
+      useEffect(() => { localStorage.setItem(LS_VIEW, viewMode); }, [viewMode]);
+      useEffect(() => { localStorage.setItem(LS_MANUAL_SALES, manualSales); }, [manualSales]);
 
       const onKeypadPress = (key) => {
         const denom = DENOMS[activeDenomIdx];
@@ -1359,22 +1478,58 @@
         });
       };
 
+      const focusActiveCell = useRef(false);
       const onKeypadNext = () => {
-        const nextFields = { stock: 'activated', activated: 'sold', sold: 'stock' };
-        if (isFloat || isSales || activeField === 'sold') {
-          setActiveDenomIdx(activeDenomIdx < DENOMS.length - 1 ? activeDenomIdx + 1 : 0);
-          if (!isFloat && !isSales) setActiveField('stock');
+        const fieldIdx = currentFields.findIndex(f => f.key === activeField);
+        if (fieldIdx < currentFields.length - 1) {
+          setActiveField(currentFields[fieldIdx + 1].key);
         } else {
-          setActiveField(nextFields[activeField]);
+          setActiveField(currentFields[0].key);
+          setActiveDenomIdx((activeDenomIdx + 1) % DENOMS.length);
         }
+        focusActiveCell.current = true;
       };
+
+      // After "Next", keep focus on the active cell and in view above the keypad
+      useEffect(() => {
+        if (!focusActiveCell.current) return;
+        focusActiveCell.current = false;
+        const cell = document.querySelector('.cell-input.active, .card-field.active');
+        if (!cell) return;
+        cell.focus({ preventScroll: true });
+        cell.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }, [activeDenomIdx, activeField]);
+
+      // Physical keyboard: digits, Backspace, Delete (clear) and Enter (next)
+      const onPhysicalKey = useRef(null);
+      onPhysicalKey.current = (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+        if (e.target.closest?.('input, textarea, select')) return;
+        if (/^[0-9]$/.test(e.key)) onKeypadPress(e.key);
+        else if (e.key === 'Backspace') onKeypadPress('del');
+        else if (e.key === 'Delete') onKeypadPress('clr');
+        else if (e.key === 'Enter' && !e.target.closest?.('button, a')) onKeypadNext();
+        else return;
+        e.preventDefault();
+      };
+      useEffect(() => {
+        const listener = e => onPhysicalKey.current(e);
+        window.addEventListener('keydown', listener);
+        return () => window.removeEventListener('keydown', listener);
+      }, []);
 
       const handleCellTap = (denom, field) => {
         setActiveDenomIdx(DENOMS.indexOf(denom));
         setActiveField(field);
       };
 
-      const handleClearAll = () => { if (confirm('Reset?')) setCurrentState({}); };
+      const handleClearAll = () => {
+        if (!confirm('Clear all numbers on Shift Data, Float Sheet and Daily Sales? This cannot be undone.')) return;
+        setState({});
+        setFloatState({});
+        setSalesState({});
+        setManualSales('');
+      };
 
       const { shiftTotal, floatTotal, calculatedSalesTotal } = useMemo(() => {
         let st = 0, ft = 0, sl = 0;
@@ -1430,11 +1585,14 @@
 
       const totalValue = isSales ? (shiftTotal + floatTotal + salesTotal) : (isFloat ? floatTotal : (shiftTotal + floatTotal));
 
+      // Rows sold below zero are left out of every total that includes shift data
+      const errorPrices = DENOMS.filter(d => calcRow(d, state[d]).isError).map(d => '$' + d);
+
       const toggleTheme = () => {
         setTheme(prev => prev === 'dark' ? 'light' : 'dark');
       };
 
-      const handleExport = () => exportCSV(currentState, meta, activeTab, isSales ? manualSales : null);
+      const handleExport = () => exportCSV(currentState, meta, activeTab, currentFields, manualSales);
       const handlePrint = () => window.print();
 
       return html`
@@ -1447,6 +1605,12 @@
         </div>
         
         <main class="container" style="padding-top: 0;">
+          <div class="print-header">
+            <h1>Lottery Inventory: ${TAB_NAMES[activeTab]}</h1>
+            <p>Date: ${meta.date || '________________'}</p>
+            <p>Cashier: ${meta.cashier || '________________'}</p>
+          </div>
+
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 32px; width: 100%;">
             <div class="stats-container" style="display: flex; gap: 16px; flex-wrap: wrap; flex: 1;">
               <div class="stat-card" style="background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px 24px; min-width: 200px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);">
@@ -1486,12 +1650,18 @@
               </div>
             </div>
 
-            <div style="display: flex; gap: 8px;">
+            <div class="report-actions">
               <button class="btn btn-ghost" onClick=${handleExport} style="padding: 10px 18px; font-size: 12px; border-radius: 100px; font-weight: 600; font-family: var(--font-ui);">Export CSV</button>
               <button class="btn btn-ghost" onClick=${handlePrint} style="padding: 10px 18px; font-size: 12px; border-radius: 100px; font-weight: 600; font-family: var(--font-ui);">Print PDF</button>
               <button class="btn btn-danger" onClick=${handleClearAll} style="padding: 10px 18px; font-size: 12px; border-radius: 100px; font-weight: 600; font-family: var(--font-ui); background: var(--red-bg); color: var(--red); border: 1.5px solid transparent;">Reset All</button>
             </div>
           </div>
+
+          ${errorPrices.length > 0 ? html`
+            <div class="error-note" role="status">
+              Check Shift Data: ${errorPrices.join(', ')} ${errorPrices.length === 1 ? 'has' : 'have'} more in Minus than in Stock + Activated, so ${errorPrices.length === 1 ? 'it is' : 'they are'} not included in the totals.
+            </div>
+          ` : null}
 
           ${viewMode === 'table'
             ? html`
@@ -1502,7 +1672,7 @@
                         <th class="cell-price" scope="col">Price</th>
                         ${currentFields.map(f => html`<th scope="col">${f.label}</th>`)}
                         ${(!isFloat && !isSales) ? html`<th scope="col" style="text-align: right;">Total</th>` : null}
-                        <th scope="col" style="text-align: right; padding-right: 20px;">Value</th>
+                        <th scope="col" class="value-head">Value</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1520,26 +1690,12 @@
                         />
                       `)}
                       <tr class="table-totals-row" style="font-weight: 700; background: var(--inner-box); border-top: 2.5px solid var(--border-md);">
-                        <td class="cell-price" style="font-size: 14px; width: 90px; padding: 12px 20px;">Total</td>
-                        ${isSales 
-                          ? html`
-                              <td style="text-align: right; padding: 12px 16px; font-family: var(--font-mono); font-size: 15px; color: var(--text); width: 100px;">${totalsRow.totalInput1}</td>
-                              <td style="text-align: right; padding: 12px 20px; font-family: var(--font-mono); font-size: 15px; color: var(--blue); width: 130px;">$${totalsRow.totalVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                            `
-                          : (isFloat 
-                              ? html`
-                                  <td style="text-align: right; padding: 12px 16px; font-family: var(--font-mono); font-size: 15px; color: var(--text); width: 100px;">${totalsRow.totalInput1}</td>
-                                  <td style="text-align: right; padding: 12px 20px; font-family: var(--font-mono); font-size: 15px; color: var(--blue); width: 130px;">$${totalsRow.totalVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                                `
-                              : html`
-                                  <td style="text-align: right; padding: 12px 16px; font-family: var(--font-mono); font-size: 15px; color: var(--text); width: 100px;">${totalsRow.totalInput1}</td>
-                                  <td style="text-align: right; padding: 12px 16px; font-family: var(--font-mono); font-size: 15px; color: var(--text); width: 100px;">${totalsRow.totalInput2}</td>
-                                  <td style="text-align: right; padding: 12px 16px; font-family: var(--font-mono); font-size: 15px; color: var(--text); width: 100px;">${totalsRow.totalInput3}</td>
-                                  <td style="text-align: right; padding: 12px 16px; font-family: var(--font-mono); font-size: 15px; color: var(--text); width: 120px;">${totalsRow.totalClosing}</td>
-                                  <td style="text-align: right; padding: 12px 20px; font-family: var(--font-mono); font-size: 15px; color: var(--blue); width: 130px;">$${totalsRow.totalVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                                `
-                            )
-                        }
+                        <td class="cell-price">Total</td>
+                        ${[totalsRow.totalInput1, totalsRow.totalInput2, totalsRow.totalInput3]
+                          .slice(0, currentFields.length)
+                          .map(n => html`<td class="total-cell">${n}</td>`)}
+                        ${(!isFloat && !isSales) ? html`<td class="total-cell">${totalsRow.totalClosing}</td>` : null}
+                        <td class="total-cell total-value">$${totalsRow.totalVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -1570,6 +1726,11 @@
 
     // Mount to DOM
     render(html`<${App} />`, document.getElementById('app'));
+
+    // Offline support (browsers only allow this on https or localhost)
+    if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js').catch(err => console.warn('Offline mode unavailable:', err));
+    }
   </script>
 </body>
 
