@@ -13,7 +13,9 @@ A modern, mobile-friendly web application for lottery retailers to calculate and
 - Automatic save to browser's localStorage
 - Separate state management for each mode
 - Metadata storage (date and cashier name)
-- No backend required — works offline after the first visit
+- No backend required — works like an installed app: it opens at once from the copy saved on the device, even with no internet, and checks for a new version in the background ("A new version is ready — Reload")
+- Nothing is loaded from other sites (fonts and libraries are stored with the app)
+- If two tabs (or the home-screen app and a browser tab) are open, each shows the other's changes instead of overwriting them
 
 ### 🗓️ Shift History (7 days)
 - **Save Shift**: Stores the shift, float and sales on screen in the History tab. Saving again updates the same entry.
@@ -22,6 +24,9 @@ A modern, mobile-friendly web application for lottery retailers to calculate and
 - Rows with an error (below zero) are named and left blank.
 - History is grouped by date. **Copy to Stock** starts from any saved shift.
 - Shifts are removed 7 days after they were last saved. They are stored only in that browser on that device.
+- Saving a sheet that was first saved on an earlier day saves it as a new shift, so the earlier day is never overwritten.
+- **Back up / Restore** (History tab): downloads all data as a `.json` file and brings it back on any device. Restore adds the saved shifts; if the screen already has numbers, the backup's open sheet is added to History instead of replacing them.
+- **Moving from the old address**: on `lottery-calculator-eight.vercel.app` a banner offers **Move my data**, which opens lotto.arvostra.com with everything included.
 
 ### 📱 Responsive Design
 - **Computer** (840px and wider): One centred page, up to 1,080px wide. The table is on the left; the totals, buttons and keypad stay in view on the right.
@@ -32,7 +37,7 @@ A modern, mobile-friendly web application for lottery retailers to calculate and
 - Smooth transitions between denominations
 
 ### 📤 Export & Print
-- **CSV Export**: Date, cashier, quantities, values and any error rows for the current tab
+- **CSV Export**: The whole day in one file: Shift Data, Float Sheet, Daily Sales and the four totals, with the date, cashier and any error rows. In the installed phone app it opens the share sheet.
 - **Print to PDF**: Generate physical reports with formatting
 - Printed in black on white with the date and cashier at the top
 
@@ -44,7 +49,7 @@ A modern, mobile-friendly web application for lottery retailers to calculate and
   - **Shift value** = Safe count + Float value
   - **Safe count** = value of Stock + Activated − Minus
   - **Previous day total** = Shift value + Total sales
-  - **Total sales** = from Daily Sales (the typed-in total, if there is one)
+  - **Total sales** = from Daily Sales (the typed-in total, if there is one; the box then says "typed in" and **Use Sold total** clears it)
 
 ### 🎨 Modern UI
 - Dark theme with green accent colors
@@ -81,10 +86,11 @@ The calculator supports lottery ticket denominations:
 - **Templating**: htm (JSX-like syntax)
 - **Storage**: Browser localStorage API
 - **CSS**: Modern CSS with CSS custom properties (variables)
-- **Fonts**: Google Fonts (DM Mono, Outfit), with system fonts when offline
-- **Offline**: Service worker (`sw.js`) and local copies of the libraries in `lib/`
+- **Fonts**: DM Mono and Outfit, stored in `lib/fonts/` (SIL Open Font License, see `lib/fonts/OFL.txt`)
+- **Offline**: Service worker (`sw.js`, cache-first with background updates) and local copies of the libraries in `lib/`
+- **Hosting**: `vercel.json` sets security headers (Content-Security-Policy, no framing) and caching
 
-When deploying, upload `index.html`, `terms.html`, `sw.js`, `manifest.webmanifest`, `favicon.ico` and the `lib/` and `icons/` folders together. The live site is https://lotto.arvostra.com (Vercel, deployed from `master`).
+When deploying, upload `index.html`, `terms.html`, `sw.js`, `manifest.webmanifest`, `favicon.ico`, `vercel.json` and the `lib/` and `icons/` folders together. The live site is https://lotto.arvostra.com (Vercel, deployed from `master`).
 
 ### Architecture
 - Single-page application (SPA) with no build step
@@ -113,7 +119,8 @@ The application uses these localStorage keys:
 - **CLR** (keyboard: Delete): Clear current field
 - **DEL** (keyboard: Backspace): Delete last digit
 - **Next** (keyboard: Enter): Move to next field or denomination
-- **Reset All**: Clears the numbers on all three tabs; date and cashier are kept
+- **Reset All**: Clears the numbers on all three tabs; date and cashier are kept. The sheet is saved to History first, and **Undo** brings it back for 10 seconds.
+- Each box takes up to 4 digits; a leading 0 is dropped
 - **Direct Click**: Click any cell to select it
 
 ## Troubleshooting

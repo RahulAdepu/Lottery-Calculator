@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Lottery Inventory — Shift Calculator</title>
   <link rel="icon" href="favicon.ico" sizes="48x48" />
   <link rel="icon" href="icons/favicon.svg" type="image/svg+xml" />
@@ -11,13 +11,33 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#09090b" />
   <meta name="apple-mobile-web-app-title" content="Lotto" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&display=swap"
-    rel="stylesheet" />
-
-
-
   <style>
+    /* Fonts are stored with the app (lib/fonts), so nothing loads from other sites */
+    @font-face {
+      font-family: 'Outfit';
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url('lib/fonts/outfit-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: 'DM Mono';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('lib/fonts/dm-mono-400-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: 'DM Mono';
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url('lib/fonts/dm-mono-500-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+
     /* ============================================================
        RESET & DESIGN TOKENS
     ============================================================ */
@@ -598,6 +618,16 @@
       display: none;
     }
 
+    .link-btn {
+      background: none;
+      border: 0;
+      padding: 0;
+      color: var(--blue);
+      font: inherit;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
     .stat-note {
       color: var(--muted);
       font-size: 12px;
@@ -657,6 +687,105 @@
       font-weight: 500;
       padding: 10px 16px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .toast button {
+      flex-shrink: 0;
+      background: none;
+      border: 0;
+      color: var(--blue);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    /* Buttons and keys react at once; pinch-zoom still works */
+    button, .key-btn, .tab-item, label.action-btn {
+      touch-action: manipulation;
+    }
+
+    .moved-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      max-width: 1080px;
+      margin: 12px auto 0;
+      padding: 10px 12px;
+      background: var(--blue-bg);
+      border: 1px solid var(--blue-glow);
+      border-radius: var(--radius-md);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .phone .moved-banner {
+      margin: 8px 8px 0;
+    }
+    .moved-banner .action-btn {
+      flex-shrink: 0;
+    }
+
+    .history-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+    label.action-btn {
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    .history-tools input[type=file] {
+      display: none;
+    }
+
+    #error-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 99999;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+      background: #7f1d1d;
+      color: #fff;
+      font: 14px system-ui, sans-serif;
+    }
+    #error-bar[hidden] {
+      display: none;
+    }
+    #error-bar span {
+      flex: 1;
+    }
+    #error-bar button {
+      background: #fff;
+      color: #7f1d1d;
+      border: 0;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #error-bar details {
+      flex-basis: 100%;
+      font-size: 12px;
+      opacity: 0.85;
+    }
+    #error-bar pre {
+      white-space: pre-wrap;
+      max-height: 30vh;
+      overflow: auto;
     }
 
     /* ============================================================
@@ -1368,7 +1497,9 @@
       .p-tools,
       .p-backdrop,
       .toast,
-      #error-console {
+      .moved-banner,
+      .history-tools,
+      #error-bar {
         display: none !important;
       }
       .print-header {
@@ -1426,18 +1557,29 @@
   </style>
 </head>
 <body>
-  <div id="error-console" style="color: #ff6b6b; background: #18181b; border: 2px solid #ef4444; padding: 20px; font-family: monospace; position: fixed; top: 0; left: 0; right: 0; z-index: 99999; display: none; font-size: 14px; line-height: 1.5; white-space: pre-wrap;"></div>
+  <div id="error-bar" role="alert" hidden>
+    <span>Something went wrong. Your numbers are kept on this device.</span>
+    <button type="button" id="error-reload">Reload</button>
+    <button type="button" id="error-close" aria-label="Close">✕</button>
+    <details><summary>Details</summary><pre id="error-details"></pre></details>
+  </div>
   <script>
-    window.addEventListener('error', function(e) {
-      var container = document.getElementById('error-console');
-      container.style.display = 'block';
-      container.innerHTML += '<div><strong>Error:</strong> ' + e.message + '<br/><strong>File:</strong> ' + e.filename + ':' + e.lineno + ':' + e.colno + '<br/><strong>Stack:</strong> ' + (e.error ? e.error.stack : 'N/A') + '</div><hr style="border-color:#3f3f46; margin: 10px 0;"/>';
-    });
-    window.addEventListener('unhandledrejection', function(e) {
-      var container = document.getElementById('error-console');
-      container.style.display = 'block';
-      container.innerHTML += '<div><strong>Unhandled Promise Rejection:</strong> ' + e.reason + '</div><hr style="border-color:#3f3f46; margin: 10px 0;"/>';
-    });
+    (function () {
+      var bar = document.getElementById('error-bar');
+      var details = document.getElementById('error-details');
+      function show(text) {
+        details.textContent += text + '\n';
+        bar.hidden = false;
+      }
+      document.getElementById('error-reload').addEventListener('click', function () { location.reload(); });
+      document.getElementById('error-close').addEventListener('click', function () { bar.hidden = true; });
+      window.addEventListener('error', function (e) {
+        show(e.message + ' (' + e.filename + ':' + e.lineno + ')' + (e.error && e.error.stack ? '\n' + e.error.stack : ''));
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        show('Promise: ' + (e.reason && e.reason.stack || e.reason));
+      });
+    })();
   </script>
 
   <!-- Preact mount target -->
@@ -1470,6 +1612,42 @@
 
     const LS_HISTORY = 'lotto_v2_history';
     const HISTORY_DAYS = 7;
+    const MAX_DIGITS = 4;
+
+    // The app used to live on Vercel's address; data there has to be moved by the user
+    const NEW_ADDRESS = 'https://lotto.arvostra.com/';
+    const IS_OLD_ADDRESS = location.hostname.endsWith('.vercel.app');
+
+    // Saves to this device; false when storage is full or blocked
+    function store(key, value) {
+      try { localStorage.setItem(key, value); return true; } catch { return false; }
+    }
+
+    // Saves a file. In an installed phone app plain downloads often fail, so the share sheet is used there
+    async function saveFile(blob, name) {
+      const file = new File([blob], name, { type: blob.type });
+      const installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+      if (installed && navigator.canShare?.({ files: [file] })) {
+        try { await navigator.share({ files: [file] }); return; } catch (err) { if (err.name === 'AbortError') return; }
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = name;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+
+    // Backup text for a link: base64url of UTF-8
+    function toLinkText(text) {
+      let bin = '';
+      new TextEncoder().encode(text).forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    function fromLinkText(text) {
+      const bin = atob(text.replace(/-/g, '+').replace(/_/g, '/'));
+      return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+    }
 
     const SHIFT_FIELDS = [
       { key: 'stock', label: "Stock" },
@@ -1568,24 +1746,19 @@
       return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
     }
 
-    function exportCSV(state, meta, activeTab, fields, manualTotal) {
-      const isFloat = activeTab === 'float';
-      const isSales = activeTab === 'sales';
+    // Rows for one sheet: heading, one row per price, total, and any warning
+    function sheetRows(sheet, tab, manualTotal) {
+      const isFloat = tab === 'float';
+      const isSales = tab === 'sales';
       const isShift = !isFloat && !isSales;
-      const qty = (d, key) => parseInt(state[d]?.[key], 10) || 0;
+      const fields = isSales ? SALES_FIELDS : (isFloat ? FLOAT_FIELDS : SHIFT_FIELDS);
+      const qty = (d, key) => parseInt(sheet[d]?.[key], 10) || 0;
       const blanks = Array(fields.length + (isShift ? 1 : 0)).fill('');
-
-      const rows = [
-        ['Report', TAB_NAMES[activeTab]],
-        ['Date', meta.date || ''],
-        ['Cashier', meta.cashier || ''],
-        [],
-        ['Price', ...fields.map(f => f.label), ...(isShift ? ['Total'] : []), 'Value'],
-      ];
+      const rows = [[TAB_NAMES[tab]], ['Price', ...fields.map(f => f.label), ...(isShift ? ['Total'] : []), 'Value']];
       let grand = 0;
       const errors = [];
       DENOMS.forEach(d => {
-        const r = calcRow(d, state[d], isFloat, isSales);
+        const r = calcRow(d, sheet[d], isFloat, isSales);
         const isError = !!r?.isError;
         if (isError) errors.push('$' + d);
         else grand += r?.value ?? 0;
@@ -1603,15 +1776,31 @@
         rows.push(['Total', ...blanks, grand]);
       }
       if (errors.length) rows.push(['Warning', 'Rows with errors are not included in the total: ' + errors.join(' ')]);
+      return rows;
+    }
 
+    // One file for the whole day: Shift Data, Float Sheet, Daily Sales and the four totals
+    function exportDayCSV({ state, floatState, salesState, manualSales, meta, totals }) {
+      const rows = [
+        ['Report', 'Lottery shift'],
+        ['Date', meta.date || ''],
+        ['Cashier', meta.cashier || ''],
+        [],
+        ...sheetRows(state, 'shift'),
+        [],
+        ...sheetRows(floatState, 'float'),
+        [],
+        ...sheetRows(salesState, 'sales', manualSales),
+        [],
+        ['Summary'],
+        ['Shift value', totals.shiftValue],
+        ['Safe count', totals.safe],
+        ['Previous day total', totals.previousDay],
+        ['Total sales', totals.sales],
+      ];
       const csv = '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
-      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
       const datePart = (meta.date || '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'undated';
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `lottery-${activeTab}-${datePart}.csv`;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      saveFile(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `lottery-shift-${datePart}.csv`);
     }
 
     /* ── Components: Header ────────────────────────────────────── */
@@ -1779,7 +1968,7 @@
     }
 
     /* ── Components: History ───────────────────────────────────── */
-    function HistoryView({ history, onCopy }) {
+    function HistoryView({ history, onCopy, onBackup, onRestore }) {
       const groups = [];
       history.forEach(entry => {
         const group = groups.find(g => g.date === entry.date);
@@ -1793,7 +1982,13 @@
       const isOpen = (date, idx) => toggled[date] ?? idx === 0;
 
       return html`
-        <p class="history-hint">Saved shifts stay on this device for ${HISTORY_DAYS} days, then are removed.</p>
+        <p class="history-hint">Saved shifts stay on this device for ${HISTORY_DAYS} days, then are removed. Back up to keep a copy or move to another device.</p>
+        <div class="history-tools">
+          <button class="action-btn" onClick=${onBackup}>Back up</button>
+          <label class="action-btn">Restore
+            <input type="file" accept=".json,application/json" onChange=${e => { const file = e.target.files[0]; e.target.value = ''; if (file) onRestore(file); }} />
+          </label>
+        </div>
         ${groups.length === 0 ? html`<p class="history-empty">No saved shifts yet. Use Save Shift or Copy Prev Day on the Shift Data tab.</p>` : null}
         ${groups.map((group, idx) => {
           const open = isOpen(group.date, idx);
@@ -1865,9 +2060,11 @@
           <div class="stats-grid">
             ${previousDay(true)}
             <div class="stat-card">
-              <div class="stat-label">Total sales</div>
+              <div class="stat-label">Total sales${manualSales !== '' ? ' (typed in)' : ''}</div>
               <div class="stat-value">$<input type="number" step="0.01" inputmode="decimal" placeholder=${shortMoney(calculatedSalesTotal).slice(1)} style=${fitText(manualSales || shortMoney(calculatedSalesTotal).slice(1), 5)} value=${manualSales} onInput=${e => setManualSales(e.target.value)} aria-label="Manual Total Sales input" /></div>
-              <div class="stat-note">Tap to type your own total</div>
+              <div class="stat-note">${manualSales !== ''
+                ? html`<button class="link-btn" onClick=${() => setManualSales('')}>Use Sold total (${shortMoney(calculatedSalesTotal)})</button>`
+                : 'Tap to type your own total'}</div>
             </div>
           </div>
         `;
@@ -1877,7 +2074,7 @@
           ${box('Shift value', shiftValue, `Safe ${shortMoney(shiftTotal)} + Float ${shortMoney(floatTotal)}`, true)}
           ${safe}
           ${previousDay(false)}
-          ${box('Total sales', salesTotal, 'From Daily Sales')}
+          ${box('Total sales', salesTotal, manualSales !== '' ? 'Typed in on Daily Sales' : 'From Daily Sales')}
         </div>
       `;
     }
@@ -2048,6 +2245,12 @@
  
       const [history, setHistory] = useState(loadHistory);
       const [toast, setToast] = useState('');
+      const storageWarned = useRef(false);
+      const save = (key, value) => {
+        if (store(key, value) || storageWarned.current) return;
+        storageWarned.current = true;
+        setToast('Could not save on this device. Storage is full or blocked (private browsing?). Export CSV to keep a copy.');
+      };
 
       const isHistory = activeTab === 'history';
       const isFloat = activeTab === 'float';
@@ -2058,21 +2261,46 @@
       // The selected field may not exist on this tab, so fall back to the tab's first field
       const activeField = currentFields.some(f => f.key === selectedField) ? selectedField : currentFields[0].key;
  
-      useEffect(() => { localStorage.setItem(LS_STATE, JSON.stringify(state)); }, [state]);
-      useEffect(() => { localStorage.setItem(LS_FLOAT_STATE, JSON.stringify(floatState)); }, [floatState]);
-      useEffect(() => { localStorage.setItem(LS_SALES_STATE, JSON.stringify(salesState)); }, [salesState]);
-      useEffect(() => { localStorage.setItem(LS_META, JSON.stringify(meta)); }, [meta]);
-      useEffect(() => { localStorage.setItem(LS_HISTORY, JSON.stringify(history)); }, [history]);
+      useEffect(() => { save(LS_STATE, JSON.stringify(state)); }, [state]);
+      useEffect(() => { save(LS_FLOAT_STATE, JSON.stringify(floatState)); }, [floatState]);
+      useEffect(() => { save(LS_SALES_STATE, JSON.stringify(salesState)); }, [salesState]);
+      useEffect(() => { save(LS_META, JSON.stringify(meta)); }, [meta]);
+      useEffect(() => { save(LS_HISTORY, JSON.stringify(history)); }, [history]);
       useEffect(() => { if (isHistory) setHistory(keepRecent); }, [isHistory]);
       useEffect(() => {
         if (!toast) return;
-        const timer = setTimeout(() => setToast(''), 4000);
+        const timer = setTimeout(() => setToast(''), toast.action ? 10000 : 4000);
         return () => clearTimeout(timer);
       }, [toast]);
-      useEffect(() => { localStorage.setItem(LS_TAB, activeTab); }, [activeTab]);
-      useEffect(() => { localStorage.setItem(LS_THEME, theme); document.body.className = theme === 'light' ? 'theme-light' : ''; document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme === 'light' ? '#f4f4f5' : '#09090b'); }, [theme]);
-      useEffect(() => { localStorage.setItem(LS_VIEW, viewMode); }, [viewMode]);
-      useEffect(() => { localStorage.setItem(LS_MANUAL_SALES, manualSales); }, [manualSales]);
+      useEffect(() => { save(LS_TAB, activeTab); }, [activeTab]);
+      useEffect(() => { save(LS_THEME, theme); document.body.className = theme === 'light' ? 'theme-light' : ''; document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme === 'light' ? '#f4f4f5' : '#09090b'); }, [theme]);
+      useEffect(() => { save(LS_VIEW, viewMode); }, [viewMode]);
+      useEffect(() => { save(LS_MANUAL_SALES, manualSales); }, [manualSales]);
+
+      // Another tab or the home-screen app changed the data: show it here instead of overwriting it
+      useEffect(() => {
+        const onStorage = e => {
+          if (!e.key || !e.key.startsWith('lotto_v2_')) return;
+          const read = fallback => { try { return (e.newValue == null ? null : JSON.parse(e.newValue)) ?? fallback; } catch { return fallback; } };
+          if (e.key === LS_STATE) setState(read({}));
+          else if (e.key === LS_FLOAT_STATE) setFloatState(read({}));
+          else if (e.key === LS_SALES_STATE) setSalesState(read({}));
+          else if (e.key === LS_META) setMeta(read({}));
+          else if (e.key === LS_MANUAL_SALES) setManualSales(e.newValue || '');
+          else if (e.key === LS_THEME) setTheme(e.newValue === 'light' ? 'light' : 'dark');
+          else if (e.key === LS_HISTORY) { const list = read([]); setHistory(Array.isArray(list) ? keepRecent(list) : []); }
+        };
+        window.addEventListener('storage', onStorage);
+        return () => window.removeEventListener('storage', onStorage);
+      }, []);
+
+      // The offline copy found a newer version online
+      useEffect(() => {
+        const onMessage = e => { if (e.data === 'lotto-updated') setToast({ text: 'A new version is ready.', action: { label: 'Reload', run: () => location.reload() } }); };
+        navigator.serviceWorker?.addEventListener('message', onMessage);
+        navigator.serviceWorker?.controller?.postMessage('lotto-check');
+        return () => navigator.serviceWorker?.removeEventListener('message', onMessage);
+      }, []);
 
       const onKeypadPress = (key) => {
         const denom = DENOMS[activeDenomIdx];
@@ -2082,7 +2310,11 @@
           let currentVal = (row[activeField] || '').toString();
           if (key === 'del') currentVal = currentVal.slice(0, -1);
           else if (key === 'clr') currentVal = '';
-          else currentVal += key.toString();
+          else {
+            if (currentVal === '0') currentVal = '';
+            if (currentVal.length >= MAX_DIGITS) return prev;
+            currentVal += key.toString();
+          }
           return { ...prev, [denom]: { ...row, [activeField]: currentVal } };
         });
       };
@@ -2136,7 +2368,18 @@
       };
 
       const handleClearAll = () => {
-        if (!confirm('Clear all numbers on Shift Data, Float Sheet and Daily Sales? This cannot be undone. Shifts saved in History are kept.')) return;
+        const hasSheet = [state, floatState, salesState].some(hasNumbers) || manualSales !== '';
+        if (!confirm(hasSheet
+          ? 'Clear all numbers on Shift Data, Float Sheet and Daily Sales?\n\nThe sheet on screen is saved to History first, and you can undo for a few seconds.'
+          : 'Clear all numbers on Shift Data, Float Sheet and Daily Sales?')) return;
+        if (hasSheet) {
+          const before = { state, floatState, salesState, manualSales, meta };
+          saveSheet();
+          setToast({ text: 'All numbers cleared. A copy is in History.', action: { label: 'Undo', run: () => {
+            setState(before.state); setFloatState(before.floatState); setSalesState(before.salesState);
+            setManualSales(before.manualSales); setMeta(before.meta);
+          } } });
+        }
         setState({});
         setFloatState({});
         setSalesState({});
@@ -2146,12 +2389,17 @@
 
       // Saves the sheet on screen; saving the same sheet again updates its entry
       const saveSheet = () => {
-        const id = meta.id || Date.now().toString(36);
+        // A sheet first saved on an earlier day is saved as a new shift, so that day's entry is never overwritten
+        const old = meta.id && history.find(e => e.id === meta.id);
+        const newDay = !!old && toISODate(new Date(old.savedAt)) < today();
+        const id = meta.id && !newDay ? meta.id : Date.now().toString(36);
+        const date = newDay && (!meta.date || meta.date < today()) ? today() : (meta.date || today());
         const entry = {
-          id, savedAt: Date.now(), date: meta.date || today(), cashier: meta.cashier || '',
+          id, newDay, savedAt: Date.now(), date, cashier: meta.cashier || '',
           shift: state, float: floatState, sales: salesState, manualSales,
         };
-        setHistory(prev => keepRecent([entry, ...prev.filter(e => e.id !== id)]));
+        const { newDay: _, ...saved } = entry;
+        setHistory(prev => keepRecent([saved, ...prev.filter(e => e.id !== id)]));
         // Ask the browser not to clear saved shifts when storage runs low
         navigator.storage?.persist?.().catch(() => {});
         return entry;
@@ -2164,7 +2412,9 @@
         }
         const entry = saveSheet();
         setMeta({ ...meta, id: entry.id, date: entry.date });
-        setToast('Shift saved to History for ' + formatDate(entry.date) + '.');
+        setToast(entry.newDay
+          ? 'This sheet was saved on an earlier day, so it was saved as a new shift for ' + formatDate(entry.date) + '. The earlier shift is kept.'
+          : 'Shift saved to History for ' + formatDate(entry.date) + '.');
       };
 
       // Copies a shift's totals into Stock. If the sheet on screen already has stock,
@@ -2173,6 +2423,7 @@
         const { stock, errors } = closingStock(source.shift);
         const skipped = errors.length ? `\n\n${errors.join(', ')} went below zero, so that Stock will be left blank.` : '';
         const from = formatDate(source.date);
+        let newDate;
 
         if (!fromScreen && !hasStock(state)) {
           if (skipped && !confirm(`Copy totals from ${from} into Stock?${skipped}`)) return;
@@ -2180,7 +2431,8 @@
             .filter(d => prev[d] || stock[d])
             .map(d => [d, { activated: '', sold: '', ...prev[d], stock: stock[d] || '' }])));
           if (!hasNumbers(floatState)) setFloatState(source.float || {});
-          setMeta({ ...meta, date: meta.date || nextSheetDate(source.date) });
+          newDate = meta.date || nextSheetDate(source.date);
+          setMeta({ ...meta, date: newDate });
         } else {
           const message = fromScreen
             ? `Start a new day from ${from}?\n\nEach Total becomes the new Stock. Activated, Minus and Daily Sales are cleared, and Float is kept. The ${from} shift is saved to History.`
@@ -2190,12 +2442,13 @@
           setState(Object.fromEntries(Object.keys(stock).map(d => [d, { stock: stock[d], activated: '', sold: '' }])));
           setSalesState({});
           setManualSales('');
-          setMeta({ ...meta, id: undefined, date: nextSheetDate(source.date) });
+          newDate = nextSheetDate(source.date);
+          setMeta({ ...meta, id: undefined, date: newDate });
         }
         setActiveTab('shift');
         setActiveDenomIdx(0);
         setActiveField('activated');
-        setToast(`Totals from ${from} copied to Stock.`);
+        setToast(`Totals from ${from} copied to Stock for ${formatDate(newDate)}.`);
       };
 
       const handleCopyPrevDay = () => {
@@ -2272,7 +2525,81 @@
         setTheme(prev => prev === 'dark' ? 'light' : 'dark');
       };
 
-      const handleExport = () => exportCSV(currentState, meta, activeTab, currentFields, manualSales);
+      const handleExport = () => exportDayCSV({
+        state, floatState, salesState, manualSales, meta,
+        totals: { shiftValue: shiftTotal + floatTotal, safe: shiftTotal, previousDay: shiftTotal + floatTotal + salesTotal, sales: salesTotal },
+      });
+
+      // ── Backup, restore and moving from the old address ──
+      const backupData = () => ({
+        app: 'lotto-calculator', version: 1, exportedAt: new Date().toISOString(),
+        state, float: floatState, sales: salesState, manualSales, meta, history,
+      });
+      const sheetHasNumbers = (shift, float, sales, manual) => [shift, float, sales].some(hasNumbers) || (manual || '') !== '';
+      const hasAnyData = history.length > 0 || sheetHasNumbers(state, floatState, salesState, manualSales);
+
+      // Adds a backup to this device. Saved shifts are merged (the newest copy of each wins).
+      // The backup's open sheet replaces an empty screen, or is filed in History if the screen has numbers.
+      const applyBackup = data => {
+        if (!data || data.app !== 'lotto-calculator' || !Array.isArray(data.history)) throw new Error('not a backup');
+        const merged = [...history];
+        let added = 0;
+        data.history.filter(e => e && e.id && e.shift).forEach(e => {
+          const i = merged.findIndex(x => x.id === e.id);
+          if (i < 0) { merged.push(e); added++; }
+          else if ((e.savedAt || 0) > (merged[i].savedAt || 0)) merged[i] = e;
+        });
+        const sheet = { shift: data.state || {}, float: data.float || {}, sales: data.sales || {}, manual: data.manualSales || '' };
+        const backupMeta = data.meta && typeof data.meta === 'object' ? data.meta : {};
+        let sheetNote = '';
+        if (sheetHasNumbers(sheet.shift, sheet.float, sheet.sales, sheet.manual)) {
+          if (!sheetHasNumbers(state, floatState, salesState, manualSales)) {
+            setState(sheet.shift); setFloatState(sheet.float); setSalesState(sheet.sales); setManualSales(sheet.manual);
+            setMeta({ ...backupMeta, date: isISODate(backupMeta.date) ? backupMeta.date : '' });
+            sheetNote = ' The open sheet is on screen.';
+          } else {
+            merged.push({
+              id: 'b' + Date.now().toString(36), savedAt: Date.now(),
+              date: isISODate(backupMeta.date) ? backupMeta.date : today(), cashier: backupMeta.cashier || '',
+              shift: sheet.shift, float: sheet.float, sales: sheet.sales, manualSales: sheet.manual,
+            });
+            sheetNote = ' Its open sheet was added to History.';
+          }
+        }
+        setHistory(keepRecent(merged));
+        return `${added} saved shift${added === 1 ? '' : 's'} added.${sheetNote}`;
+      };
+
+      const handleBackup = () => {
+        const blob = new Blob([JSON.stringify(backupData())], { type: 'application/json' });
+        saveFile(blob, `lotto-backup-${today()}.json`);
+        setToast('Backup saved. Keep the file somewhere safe; Restore brings it back.');
+      };
+
+      const handleRestore = async file => {
+        try {
+          setToast('Restored. ' + applyBackup(JSON.parse(await file.text())));
+        } catch {
+          setToast('That file is not a Lottery Calculator backup. Nothing was changed.');
+        }
+      };
+
+      // On the old address: open the new address with everything packed into the link
+      const handleMove = () => {
+        location.href = hasAnyData ? NEW_ADDRESS + '#import=' + toLinkText(JSON.stringify(backupData())) : NEW_ADDRESS;
+      };
+
+      // On the new address: bring in data sent from the old address
+      useEffect(() => {
+        if (!location.hash.startsWith('#import=')) return;
+        const packed = location.hash.slice('#import='.length);
+        window.history.replaceState(null, '', location.pathname + location.search);
+        try {
+          setToast('Your data from the old address was brought in. ' + applyBackup(JSON.parse(fromLinkText(packed))));
+        } catch {
+          setToast('Could not bring in the data from the old address. Use Back up and Restore instead.');
+        }
+      }, []);
       // Let an open menu close before the page is printed
       const handlePrint = () => setTimeout(() => window.print(), 50);
 
@@ -2281,7 +2608,17 @@
 
       const totalBoxes = html`<${TotalBoxes} activeTab=${activeTab} shiftTotal=${shiftTotal} floatTotal=${floatTotal} salesTotal=${salesTotal}
         calculatedSalesTotal=${calculatedSalesTotal} manualSales=${manualSales} setManualSales=${setManualSales} />`;
-      const toastView = toast ? html`<div class="toast" role="status">${toast}</div>` : null;
+      const toastView = toast ? html`
+        <div class="toast" role="status">
+          <span>${toast.text ?? toast}</span>
+          ${toast.action ? html`<button onClick=${() => { setToast(''); toast.action.run(); }}>${toast.action.label}</button>` : null}
+        </div>` : null;
+
+      const movedBanner = IS_OLD_ADDRESS ? html`
+        <div class="moved-banner" role="note">
+          <span>This calculator has moved to <b>lotto.arvostra.com</b>.</span>
+          <button class="action-btn primary" onClick=${handleMove}>${hasAnyData ? 'Move my data' : 'Open new address'}</button>
+        </div>` : null;
 
       const printHeader = html`
         <div class="print-header">
@@ -2299,8 +2636,9 @@
             <${PhoneTop} activeTab=${activeTab} setActiveTab=${setActiveTab} meta=${meta} setMeta=${setMeta}
               theme=${theme} toggleTheme=${toggleTheme} viewMode=${viewMode} setViewMode=${setViewMode} />
             ${toastView}
+            ${movedBanner}
             ${isHistory ? html`
-              <main class="p-history"><${HistoryView} history=${history} onCopy=${entry => copyToStock(entry, false)} /></main>
+              <main class="p-history"><${HistoryView} history=${history} onCopy=${entry => copyToStock(entry, false)} onBackup=${handleBackup} onRestore=${handleRestore} /></main>
             ` : html`
               ${printHeader}
               ${totalBoxes}
@@ -2336,8 +2674,9 @@
         return html`
           <${Header} theme=${theme} toggleTheme=${toggleTheme} activeTab=${activeTab} setActiveTab=${setActiveTab} />
           ${toastView}
+          ${movedBanner}
           <main class="container history-page">
-            <${HistoryView} history=${history} onCopy=${entry => copyToStock(entry, false)} />
+            <${HistoryView} history=${history} onCopy=${entry => copyToStock(entry, false)} onBackup=${handleBackup} onRestore=${handleRestore} />
             ${legalLine}
           </main>
         `;
@@ -2346,6 +2685,7 @@
       return html`
         <${Header} theme=${theme} toggleTheme=${toggleTheme} activeTab=${activeTab} setActiveTab=${setActiveTab} />
         ${toastView}
+        ${movedBanner}
 
         <main class="work">
           ${printHeader}
