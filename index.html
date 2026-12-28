@@ -1147,6 +1147,64 @@
     }
 
     /* ============================================================
+       MOTION
+       Short and quiet: things fade or slide in once, and nothing loops.
+       Left out for people who ask their device for less motion.
+    ============================================================ */
+    @keyframes fade-in {
+      from { opacity: 0; }
+    }
+
+    @keyframes rise-in {
+      from { opacity: 0; transform: translateY(10px); }
+    }
+
+    @keyframes drop-in {
+      from { opacity: 0; transform: translateY(-8px); }
+    }
+
+    @keyframes keypad-in {
+      from { transform: translateY(100%); }
+    }
+
+    @media screen and (prefers-reduced-motion: no-preference) {
+      .p-table,
+      .p-cards,
+      .toast,
+      .p-backdrop,
+      .log-book::backdrop {
+        animation: fade-in 0.2s ease-out;
+      }
+      .log-book[open],
+      .history-group {
+        animation: rise-in 0.22s ease-out;
+      }
+      .p-menu {
+        animation: drop-in 0.16s ease-out;
+      }
+      .phone .keypad-wrapper {
+        animation: keypad-in 0.22s ease-out;
+      }
+      .key-switch {
+        transition: bottom 0.22s ease-out;
+      }
+      .action-btn:active,
+      .key-switch:active svg {
+        transform: scale(0.97);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after,
+      *::backdrop {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    /* ============================================================
        PHONE LAYOUT
        The page scrolls under a pinned tab bar and a floating keypad.
        svh keeps the keys steady while the browser's bars slide away.
@@ -1156,15 +1214,17 @@
       --key: clamp(37px, 5.2svh, 46px);
       /* The keys may dip into part of the iPhone home-bar area, so they sit lower */
       --under: max(5px, calc(env(safe-area-inset-bottom) - 14px));
-      --keypad: calc(4 * var(--key) + 23px + var(--under));
+      --keypad: calc(4 * var(--key) + 22px + var(--under));
       --topbar: calc(44px + env(safe-area-inset-top));
+      --switch: 34px; /* the bar that turns the app keypad on and off */
       height: auto;
-      scroll-padding: calc(var(--topbar) + 36px) 0 calc(var(--keypad) + 8px);
+      scroll-padding: calc(var(--topbar) + 36px) 0 calc(var(--keypad) + var(--switch) + 8px);
     }
 
-    /* The phone's own keypad is used, so nothing covers the page */
+    /* The phone's own keypad is used, so only the switch is pinned */
     html.is-phone.no-pad {
-      --keypad: 8px;
+      --keypad: 0px;
+      --switch: calc(38px + var(--under));
     }
 
     html.is-phone body {
@@ -1173,10 +1233,10 @@
     }
 
     .phone {
-      padding: 0 env(safe-area-inset-right) calc(var(--keypad) + 14px) env(safe-area-inset-left);
+      padding: 0 env(safe-area-inset-right) calc(var(--keypad) + var(--switch) + 14px) env(safe-area-inset-left);
     }
 
-    .phone.no-keys {
+    .phone.is-history {
       padding-bottom: 20px;
     }
 
@@ -1581,9 +1641,68 @@
       grid-auto-rows: var(--key);
       gap: 5px;
       padding: 7px 8px var(--under);
+      border-width: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .key-switch {
+      position: fixed;
+      bottom: var(--keypad);
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: var(--switch);
+      padding: 0;
+      border: 1px solid var(--border-md);
       border-width: 1px 0 0;
-      border-radius: 20px 20px 0 0;
+      border-radius: 16px 16px 0 0;
+      background: var(--card);
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
       box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.14);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .no-keys .key-switch {
+      padding-bottom: var(--under);
+    }
+
+    .sales-box {
+      width: calc(100% - 20px);
+      overflow: hidden;
+      padding: 0 4px;
+      border: 0;
+      border-bottom: 2px dashed var(--border-md);
+      border-radius: 6px 6px 0 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .sales-box.is-empty {
+      color: var(--hint);
+    }
+
+    .sales-box.active {
+      border-bottom: 2px solid var(--blue);
+      background: var(--blue-bg);
+    }
+
+    .key-switch svg {
+      width: 18px;
+      height: 18px;
     }
 
     .phone .key-btn {
@@ -1613,7 +1732,7 @@
     /* Very short phones: two rows of keys leave more room for the table */
     @media (max-height: 540px) and (orientation: portrait) {
       html.is-phone {
-        --keypad: calc(2 * var(--key) + 13px + var(--under));
+        --keypad: calc(2 * var(--key) + 12px + var(--under));
       }
       .phone .keypad-wrapper {
         grid-template-columns: repeat(7, 1fr);
@@ -1633,7 +1752,8 @@
         max-width: 640px;
         margin: 0 auto;
       }
-      .phone .keypad-wrapper {
+      .phone .keypad-wrapper,
+      .key-switch {
         left: calc(50% - 320px);
         width: 640px;
       }
@@ -1653,6 +1773,7 @@
       }
       .phone .keypad-wrapper {
         top: var(--topbar);
+        bottom: var(--switch);
         left: auto;
         width: var(--side);
         grid-auto-rows: minmax(0, 1fr);
@@ -1660,6 +1781,13 @@
         border-top: none;
         border-left: 1px solid var(--border-md);
         border-radius: 0;
+      }
+      .phone:not(.no-keys) .key-switch {
+        left: auto;
+        width: var(--side);
+        border-left-width: 1px;
+        border-radius: 0;
+        box-shadow: none;
       }
     }
 
@@ -1689,6 +1817,7 @@
       .topbar,
       .tab-bar,
       .keypad-wrapper,
+      .key-switch,
       .report-actions,
       .p-top,
       .p-tools,
@@ -1804,7 +1933,8 @@
     const LS_THEME = 'lotto_v2_theme';
     const LS_VIEW = 'lotto_v2_viewMode';
     const LS_MANUAL_SALES = 'lotto_v2_manual_sales';
-    const LS_KEYPAD = 'lotto_v2_keypad'; // 'app' = the app's own keypad on phones
+    // 'phone' = the phone's own keypad was chosen. Not lotto_v2_keypad: that one saved 'phone' without anyone choosing it
+    const LS_KEYPAD = 'lotto_v2_num_pad';
 
     const TAB_NAMES = { shift: 'Shift Data', float: 'Float Sheet', sales: 'Daily Sales', history: 'History' };
 
@@ -2272,7 +2402,7 @@
 
     /* ── Components: Total boxes ───────────────────────────────── */
     // Shift Data shows all four. The other tabs show the two they are about.
-    function TotalBoxes({ activeTab, shiftTotal, floatTotal, salesTotal, calculatedSalesTotal, manualSales, setManualSales }) {
+    function TotalBoxes({ activeTab, shiftTotal, floatTotal, salesTotal, calculatedSalesTotal, manualSales, setManualSales, onSalesTap, salesActive }) {
       const shiftValue = shiftTotal + floatTotal;
       const box = (label, value, note, main) => html`
         <div class="stat-card">
@@ -2293,7 +2423,10 @@
             ${previousDay(true)}
             <div class="stat-card">
               <div class="stat-label">Total sales${manualSales !== '' ? ' (typed in)' : ''}</div>
-              <div class="stat-value">$<input type="number" step="0.01" inputmode="decimal" placeholder=${shortMoney(calculatedSalesTotal).slice(1)} style=${fitText(manualSales || shortMoney(calculatedSalesTotal).slice(1), 5)} value=${manualSales} onInput=${e => setManualSales(e.target.value)} aria-label="Manual Total Sales input" /></div>
+              <div class="stat-value">$${onSalesTap ? html`
+                <button class=${'sales-box' + (salesActive ? ' active' : '') + (manualSales === '' ? ' is-empty' : '')} aria-label="Type total sales" onClick=${onSalesTap}>
+                  <span style=${fitText(manualSales || shortMoney(calculatedSalesTotal).slice(1), 5)}>${manualSales || shortMoney(calculatedSalesTotal).slice(1)}</span>
+                </button>` : html`<input type="number" step="0.01" inputmode="decimal" placeholder=${shortMoney(calculatedSalesTotal).slice(1)} style=${fitText(manualSales || shortMoney(calculatedSalesTotal).slice(1), 5)} value=${manualSales} onInput=${e => setManualSales(e.target.value)} aria-label="Manual Total Sales input" />`}</div>
               <div class="stat-note">${manualSales !== ''
                 ? html`<button class="link-btn" onClick=${() => setManualSales('')}>Use Sold total (${shortMoney(calculatedSalesTotal)})</button>`
                 : 'Tap to type your own total'}</div>
@@ -2435,14 +2568,28 @@
       `;
     }
 
-    function Keypad({ onKeyPress, onNext }) {
+    function Keypad({ onKeyPress, onNext, cents }) {
       return html`
         <div class="keypad-wrapper">
           ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(k => html`<button class="key-btn" style=${`grid-area: k${k}`} onClick=${() => onKeyPress(k)}>${k}</button>`)}
           <button class="key-btn word" style="grid-area: del" aria-label="Delete last digit" onClick=${() => onKeyPress('del')}>del</button>
-          <button class="key-btn word" style="grid-area: clr" aria-label="Clear cell" onClick=${() => onKeyPress('clr')}>clr</button>
+          ${cents
+            ? html`<button class="key-btn" key="dot" style="grid-area: clr" aria-label="Decimal point" onClick=${() => onKeyPress('.')}>.</button>`
+            : html`<button class="key-btn word" key="clr" style="grid-area: clr" aria-label="Clear cell" onClick=${() => onKeyPress('clr')}>clr</button>`}
           <button class="key-btn next-btn" style="grid-area: next" onClick=${onNext}>Next</button>
         </div>
+      `;
+    }
+
+    // Bar pinned to the bottom of the phone screen, on top of the keypad when it shows
+    function KeypadSwitch({ on, onToggle }) {
+      return html`
+        <button class="key-switch" onClick=${onToggle}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d=${on ? 'M6 9l6 6 6-6' : 'M6 15l6-6 6 6'} />
+          </svg>
+          ${on ? 'Use phone keypad' : 'Show app keypad'}
+        </button>
       `;
     }
 
@@ -2518,7 +2665,7 @@
       const [manualSales, setManualSales] = useState(() => localStorage.getItem(LS_MANUAL_SALES) || '');
  
       const [history, setHistory] = useState(loadHistory);
-      const [keypad, setKeypad] = useState(() => localStorage.getItem(LS_KEYPAD) === 'app' ? 'app' : 'phone');
+      const [keypad, setKeypad] = useState(() => localStorage.getItem(LS_KEYPAD) === 'phone' ? 'phone' : 'app');
       const [logOpen, setLogOpen] = useState(false);
       const [toast, setToast] = useState('');
       const storageWarned = useRef(false);
@@ -2536,6 +2683,12 @@
       const currentFields = isSales ? SALES_FIELDS : (isFloat ? FLOAT_FIELDS : SHIFT_FIELDS);
       // The selected field may not exist on this tab, so fall back to the tab's first field
       const activeField = currentFields.some(f => f.key === selectedField) ? selectedField : currentFields[0].key;
+
+      const isPhone = useMedia(PHONE_QUERY);
+      const appKeypad = keypad === 'app' && !isHistory;
+      const [salesTyping, setSalesTyping] = useState(false); // Total Sales is the box being typed in
+      const salesActive = salesTyping && isSales && isPhone && appKeypad;
+      useEffect(() => { setSalesTyping(false); }, [activeTab, keypad, isPhone]);
  
       useEffect(() => { save(LS_STATE, JSON.stringify(state)); }, [state]);
       useEffect(() => { save(LS_FLOAT_STATE, JSON.stringify(floatState)); }, [floatState]);
@@ -2579,9 +2732,18 @@
         return () => navigator.serviceWorker?.removeEventListener('message', onMessage);
       }, []);
 
+      // Total Sales box on Daily Sales, typed with the app keypad (cents allowed)
+      const pressSales = key => setManualSales(prev => {
+        if (key === 'clr') return '';
+        if (key === 'del') return prev.slice(0, -1);
+        const next = key === '.' ? (prev || '0') + '.' : (prev === '0' ? '' : prev) + key;
+        return /^\d{1,7}(\.\d{0,2})?$/.test(next) ? next : prev;
+      });
+
       const onKeypadPress = (key) => {
         const denom = DENOMS[activeDenomIdx];
         if (!meta.date) setMeta(prev => ({ ...prev, date: prev.date || today() }));
+        if (salesActive) return pressSales(key);
         setCurrentState(prev => {
           const row = prev[denom] || { stock: '', activated: '', sold: '' };
           let currentVal = (row[activeField] || '').toString();
@@ -2604,6 +2766,12 @@
 
       const focusActiveCell = useRef(false);
       const onKeypadNext = () => {
+        if (salesActive) {
+          setSalesTyping(false);
+          setActiveDenomIdx(0);
+          focusActiveCell.current = true;
+          return;
+        }
         const fieldIdx = currentFields.findIndex(f => f.key === activeField);
         if (fieldIdx < currentFields.length - 1) {
           setActiveField(currentFields[fieldIdx + 1].key);
@@ -2622,7 +2790,7 @@
         if (!cell) return;
         cell.focus({ preventScroll: true });
         cell.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: isPhone ? 'smooth' : 'auto' });
-      }, [activeDenomIdx, activeField]);
+      }, [activeDenomIdx, activeField, salesActive]);
 
       // Physical keyboard: digits, Backspace, Delete (clear) and Enter (next)
       const onPhysicalKey = useRef(null);
@@ -2630,7 +2798,7 @@
         if (isHistory) return;
         if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
         if (e.target.closest?.('input, textarea, select')) return;
-        if (/^[0-9]$/.test(e.key)) onKeypadPress(e.key);
+        if (/^[0-9]$/.test(e.key) || (e.key === '.' && salesActive)) onKeypadPress(e.key);
         else if (e.key === 'Backspace') onKeypadPress('del');
         else if (e.key === 'Delete') onKeypadPress('clr');
         else if (e.key === 'Enter' && !e.target.closest?.('button, a')) onKeypadNext();
@@ -2646,6 +2814,7 @@
       const handleCellTap = (denom, field) => {
         // On a phone, a half-hidden row slides into view when tapped
         focusActiveCell.current = isPhone;
+        setSalesTyping(false);
         setActiveDenomIdx(DENOMS.indexOf(denom));
         setActiveField(field);
       };
@@ -2933,9 +3102,7 @@
       // Let an open menu close before the page is printed
       const handlePrint = () => setTimeout(() => window.print(), 50);
 
-      const isPhone = useMedia(PHONE_QUERY);
       useEffect(() => { document.documentElement.classList.toggle('is-phone', isPhone); }, [isPhone]);
-      const appKeypad = keypad === 'app' && !isHistory;
       useEffect(() => { document.documentElement.classList.toggle('no-pad', !appKeypad); }, [appKeypad]);
 
       const actionButtons = html`
@@ -2950,7 +3117,8 @@
       const logBook = logOpen ? html`<${LogBook} sheet=${state} meta=${meta} onClose=${() => setLogOpen(false)} />` : null;
 
       const totalBoxes = html`<${TotalBoxes} activeTab=${activeTab} shiftTotal=${shiftTotal} floatTotal=${floatTotal} salesTotal=${salesTotal}
-        calculatedSalesTotal=${calculatedSalesTotal} manualSales=${manualSales} setManualSales=${setManualSales} />`;
+        calculatedSalesTotal=${calculatedSalesTotal} manualSales=${manualSales} setManualSales=${setManualSales}
+        onSalesTap=${isPhone && appKeypad ? () => setSalesTyping(true) : null} salesActive=${salesActive} />`;
       const toastView = toast ? html`
         <div class="toast" role="status">
           <span>${toast.text ?? toast}</span>
@@ -2975,7 +3143,7 @@
         const errorNote = errorPrices.length > 0
           ? html`<div class="error-note" role="status">${errorPrices.join(', ')} below zero, not in totals</div>` : null;
         return html`
-          <div class=${'phone' + (appKeypad ? '' : ' no-keys')}>
+          <div class=${'phone' + (appKeypad ? '' : ' no-keys') + (isHistory ? ' is-history' : '')}>
             <${PhoneTop} activeTab=${activeTab} setActiveTab=${setActiveTab} meta=${meta} setMeta=${setMeta}
               theme=${theme} toggleTheme=${toggleTheme} viewMode=${viewMode} setViewMode=${setViewMode} keypad=${keypad} setKeypad=${setKeypad} />
             ${toastView}
@@ -2989,14 +3157,14 @@
               ${logBook}
               ${errorNote}
               ${viewMode === 'table' ? html`
-                <${PhoneTable} sheet=${currentState} fields=${currentFields} isFloat=${isFloat} isSales=${isSales}
-                  activeDenom=${appKeypad ? DENOMS[activeDenomIdx] : null} activeField=${activeField} totals=${totalsRow}
+                <${PhoneTable} key=${activeTab} sheet=${currentState} fields=${currentFields} isFloat=${isFloat} isSales=${isSales}
+                  activeDenom=${appKeypad && !salesActive ? DENOMS[activeDenomIdx] : null} activeField=${activeField} totals=${totalsRow}
                   onCellTap=${handleCellTap} onCellValue=${appKeypad ? null : setCellValue} />
               ` : html`
-                <div class="p-cards"><div class="inv-cards-grid">
+                <div class="p-cards" key=${'cards-' + activeTab}><div class="inv-cards-grid">
                   ${DENOMS.map((d, idx) => html`
                     <${InventoryCard} key=${d} denom=${d} rowState=${currentState[d]} activeField=${activeField}
-                      focusedFieldKey=${activeDenomIdx === idx ? activeField : null}
+                      focusedFieldKey=${activeDenomIdx === idx && !salesActive ? activeField : null}
                       isFloat=${isFloat} isSales=${isSales} fields=${currentFields} onCellTap=${handleCellTap} onCellValue=${appKeypad ? null : setCellValue} />
                   `)}
                 </div></div>
@@ -3005,7 +3173,8 @@
                 <button class="action-btn" onClick=${handleExport}>Export CSV</button>
                 <button class="action-btn" onClick=${handlePrint}>Print PDF</button>
               </div>
-              ${appKeypad ? html`<${Keypad} onKeyPress=${onKeypadPress} onNext=${onKeypadNext} />` : null}
+              <${KeypadSwitch} on=${appKeypad} onToggle=${() => setKeypad(appKeypad ? 'phone' : 'app')} />
+              ${appKeypad ? html`<${Keypad} onKeyPress=${onKeypadPress} onNext=${onKeypadNext} cents=${salesActive} />` : null}
             `}
           </div>
         `;
@@ -3086,7 +3255,7 @@
                       denom=${d} 
                       rowState=${currentState[d]} 
                       activeField=${activeField}
-                      focusedFieldKey=${activeDenomIdx === idx ? activeField : null}
+                      focusedFieldKey=${activeDenomIdx === idx && !salesActive ? activeField : null}
                       isFloat=${isFloat}
                       isSales=${isSales}
                       fields=${currentFields}

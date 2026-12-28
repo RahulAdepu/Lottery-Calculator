@@ -34,8 +34,9 @@ A modern, mobile-friendly web application for lottery retailers to calculate and
 ### 📱 Responsive Design
 - **Computer** (840px and wider): One centred page, up to 1,080px wide. The table is on the left; the totals, buttons and keypad stay in view on the right.
 - **Tablet and narrow windows**: The phone view, centred.
-- **Phone**: The page scrolls under pinned tabs, and column headings stay in view. Tapping a box opens the phone's own number keypad on every tab.
-- **App keypad (optional)**: **☰ → Show app keypad** pins the app's own keypad to the bottom of the screen (on the right when sideways); **Use phone keypad** turns it off. The choice is remembered.
+- **Phone**: The page scrolls under pinned tabs, and column headings stay in view. The app's own number keypad is pinned to the bottom (on the right when sideways) and is used on every tab, including Total Sales, where **clr** becomes a decimal point.
+- **Phone keypad (optional)**: Off by default. The **Use phone keypad** bar at the bottom of the screen (also in ☰) switches to the phone's own keypad; **Show app keypad** switches back. The choice is remembered.
+- **Animations**: Short fades and slides, switched off when the device asks for reduced motion.
 - **Phone menu (☰)**: Date, cashier, card view, theme and keypad.
 - **Log Book** (Shift Data): shows each price's Total and Value in large bold type, for copying into a paper log book. **Close** returns to the sheet.
 - Virtual numeric keypad optimized for data entry
@@ -115,7 +116,7 @@ The application uses these localStorage keys:
 - `lotto_v2_viewMode`: Currently active view mode
 - `lotto_v2_manual_sales`: Typed-in sales total
 - `lotto_v2_theme`: Dark or light theme
-- `lotto_v2_keypad`: `app` when the app's own keypad is used on phones
+- `lotto_v2_num_pad`: `phone` when the phone's own keypad is used instead of the app's
 
 **Note**: Clearing browser data or localStorage will reset all entries.
 
