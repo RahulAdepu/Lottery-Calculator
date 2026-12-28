@@ -381,6 +381,16 @@
       font-size: 11px;
     }
 
+    /* Short laptop windows: slightly shorter keys keep the whole panel in view */
+    @media (max-height: 640px) {
+      .side {
+        gap: 8px;
+      }
+      .side .keypad-wrapper {
+        grid-auto-rows: 40px;
+      }
+    }
+
     .key-hint {
       color: var(--muted);
       font-size: 12px;
@@ -513,7 +523,7 @@
     .inv-table .cell-result,
     .inv-table .cell-value {
       color: var(--hint);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .inv-table .cell-value,
@@ -854,6 +864,17 @@
       gap: 12px;
     }
 
+    .history-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .history-actions .action-btn {
+      padding: 10px 14px;
+    }
+
     .history-totals {
       display: flex;
       flex-wrap: wrap;
@@ -1023,17 +1044,127 @@
     }
 
     /* ============================================================
+       LOG BOOK: big, bold numbers to copy onto paper
+    ============================================================ */
+    .log-book {
+      width: 100%;
+      max-width: 520px;
+      height: 100%;
+      max-height: min(100vh, 860px);
+      max-height: min(100dvh, 860px);
+      margin: auto;
+      padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+      background: var(--card);
+      border: none;
+      color: var(--text);
+      font-family: var(--font-ui);
+    }
+
+    .log-book[open] {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+
+    .log-book::backdrop {
+      background: rgba(0, 0, 0, 0.65);
+    }
+
+    @media (min-width: 560px) and (min-height: 501px) {
+      .log-book {
+        border-radius: 18px;
+      }
+    }
+
+    .log-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0 12px;
+      padding: 10px 14px 6px;
+      font-size: 14px;
+    }
+
+    .log-head h2 {
+      font-size: 18px;
+    }
+
+    .log-rows {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 0 12px;
+    }
+
+    .log-rows table {
+      width: 100%;
+      height: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-family: var(--font-num);
+      font-variant-numeric: tabular-nums;
+      font-size: 24px;
+      font-size: clamp(20px, min(4.6vh, 7.6vw), 38px);
+      line-height: 1.1;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .log-rows th {
+      color: var(--muted);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      padding: 2px 4px;
+    }
+
+    .log-rows td {
+      border-top: 1px solid var(--border-md);
+      font-weight: 800;
+      padding: 0 4px;
+    }
+
+    .log-rows th:first-child,
+    .log-rows td:first-child {
+      text-align: left;
+    }
+
+    .log-rows td:first-child {
+      color: var(--muted);
+      font-size: 0.8em;
+      font-weight: 600;
+    }
+
+    .log-rows tr:last-child td {
+      border-top: 3px solid var(--text);
+    }
+
+    .log-rows .is-err {
+      color: var(--red);
+    }
+
+    .log-close {
+      height: 46px;
+      margin: 8px 12px 10px;
+      font-size: 16px;
+    }
+
+    /* ============================================================
        PHONE LAYOUT
        The page scrolls under a pinned tab bar and a floating keypad.
        svh keeps the keys steady while the browser's bars slide away.
     ============================================================ */
     html.is-phone {
       --key: 42px;
-      --key: clamp(40px, 6.4svh, 54px);
-      --keypad: calc(4 * var(--key) + 31px + env(safe-area-inset-bottom));
+      --key: clamp(37px, 5.2svh, 46px);
+      /* The keys may dip into part of the iPhone home-bar area, so they sit lower */
+      --under: max(5px, calc(env(safe-area-inset-bottom) - 14px));
+      --keypad: calc(4 * var(--key) + 23px + var(--under));
       --topbar: calc(44px + env(safe-area-inset-top));
       height: auto;
       scroll-padding: calc(var(--topbar) + 36px) 0 calc(var(--keypad) + 8px);
+    }
+
+    /* The phone's own keypad is used, so nothing covers the page */
+    html.is-phone.no-pad {
+      --keypad: 8px;
     }
 
     html.is-phone body {
@@ -1141,6 +1272,10 @@
       font-size: 14px;
     }
 
+    .p-menu .wide {
+      grid-column: 1 / -1;
+    }
+
     .phone .stats-grid {
       gap: 6px;
       padding: 8px 8px 0;
@@ -1171,10 +1306,27 @@
       font-size: 10.5px;
     }
 
-    .phone .report-actions {
-      flex-wrap: nowrap;
+    .phone .report-actions,
+    .side .report-actions {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 6px;
+    }
+
+    .phone .report-actions {
       padding: 8px;
+    }
+
+    /* Three buttons to a row; with five, the two resets share the second row */
+    .phone .report-actions .action-btn,
+    .side .report-actions .action-btn {
+      grid-column: span 2;
+      padding: 0 4px;
+    }
+
+    .phone .report-actions .action-btn:nth-child(n + 4),
+    .side .report-actions .action-btn:nth-child(n + 4) {
+      grid-column: span 3;
     }
 
     .phone .action-btn {
@@ -1289,6 +1441,51 @@
       color: var(--text);
     }
 
+    /* Boxes typed into with the phone's own keypad */
+    .num-box {
+      width: 100%;
+      min-width: 0;
+      margin: 0;
+      font-family: var(--font-num);
+      font-weight: 600;
+      text-align: right;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .num-box::placeholder {
+      color: var(--hint);
+      opacity: 1;
+    }
+
+    .p-table tr:focus-within td {
+      background: var(--blue-bg);
+    }
+
+    .p-table .num-box:focus {
+      background: var(--card);
+      border-color: var(--blue);
+      box-shadow: 0 0 0 1px var(--blue), 0 0 10px var(--blue-glow);
+      color: var(--text);
+    }
+
+    .card-field .num-box {
+      width: 55%;
+      padding: 0;
+      background: transparent;
+      border: none;
+      font-size: 20px;
+    }
+
+    .card-field:has(.num-box:focus) {
+      border-color: var(--blue);
+      box-shadow: 0 0 8px var(--blue-glow);
+      background: var(--card);
+    }
+
     .p-table .on td {
       background: var(--blue-bg);
     }
@@ -1310,7 +1507,7 @@
     .p-table .p-value {
       font-size: 0.8em;
       color: var(--hint);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .p-table .used .p-total,
@@ -1383,7 +1580,7 @@
       z-index: 100;
       grid-auto-rows: var(--key);
       gap: 5px;
-      padding: 8px 8px calc(7px + env(safe-area-inset-bottom));
+      padding: 7px 8px var(--under);
       border-width: 1px 0 0;
       border-radius: 20px 20px 0 0;
       box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.14);
@@ -1416,7 +1613,7 @@
     /* Very short phones: two rows of keys leave more room for the table */
     @media (max-height: 540px) and (orientation: portrait) {
       html.is-phone {
-        --keypad: calc(2 * var(--key) + 21px + env(safe-area-inset-bottom));
+        --keypad: calc(2 * var(--key) + 13px + var(--under));
       }
       .phone .keypad-wrapper {
         grid-template-columns: repeat(7, 1fr);
@@ -1607,6 +1804,7 @@
     const LS_THEME = 'lotto_v2_theme';
     const LS_VIEW = 'lotto_v2_viewMode';
     const LS_MANUAL_SALES = 'lotto_v2_manual_sales';
+    const LS_KEYPAD = 'lotto_v2_keypad'; // 'app' = the app's own keypad on phones
 
     const TAB_NAMES = { shift: 'Shift Data', float: 'Float Sheet', sales: 'Daily Sales', history: 'History' };
 
@@ -1842,6 +2040,27 @@
       `;
     }
 
+    /* ── Components: Number box for the phone's own keypad ─────── */
+    // Digits only, up to MAX_DIGITS, without leading zeros
+    const cleanDigits = text => text.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, MAX_DIGITS);
+
+    function NumBox({ className, label, value, onValue }) {
+      const onInput = e => {
+        const clean = cleanDigits(e.target.value);
+        // Set directly too: when the cleaned value is unchanged there is no re-render
+        if (e.target.value !== clean) e.target.value = clean;
+        onValue(clean);
+      };
+      const onKeyDown = e => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        const boxes = [...document.querySelectorAll('.num-box')];
+        boxes[(boxes.indexOf(e.target) + 1) % boxes.length].focus();
+      };
+      return html`<input class=${className + ' num-box'} type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" autocomplete="off"
+        placeholder="0" aria-label=${label} value=${value || ''} onInput=${onInput} onKeyDown=${onKeyDown} />`;
+    }
+
     /* ── Components: Inventory Row ─────────────────────────────── */
     function InventoryRow({ denom, rowState, activeField, isActiveRow, isFloat, isSales, fields, onCellTap }) {
       const calc = calcRow(denom, rowState, isFloat, isSales);
@@ -1900,18 +2119,27 @@
     }
 
     /* ── Components: Inventory Card (Mobile/Card Layout) ───────────── */
-    function InventoryCard({ denom, rowState, activeField, focusedFieldKey, isFloat, isSales, fields, onCellTap }) {
+    function InventoryCard({ denom, rowState, activeField, focusedFieldKey, isFloat, isSales, fields, onCellTap, onCellValue }) {
       const calc = calcRow(denom, rowState, isFloat, isSales);
 
       const renderInput = (fieldDef) => {
         const val = rowState?.[fieldDef.key];
         const isError = fieldDef.key === 'sold' && calc?.isError;
-        const isActive = focusedFieldKey === fieldDef.key;
+        const isActive = !onCellValue && focusedFieldKey === fieldDef.key;
 
         let className = 'card-field';
         if (val !== '' && val != null) className += ' filled';
         if (isError) className += ' is-error';
         if (isActive) className += ' active';
+
+        if (onCellValue) {
+          return html`
+            <label class=${className}>
+              <span class="card-label">${fieldDef.label}</span>
+              <${NumBox} className="card-input" label=${`${fieldDef.label} for $${denom}`} value=${val} onValue=${v => onCellValue(denom, fieldDef.key, v)} />
+            </label>
+          `;
+        }
 
         return html`
           <div class=${className} tabIndex="0" onFocus=${() => onCellTap(denom, fieldDef.key)} onClick=${(e) => { e.stopPropagation(); onCellTap(denom, fieldDef.key); }}>
@@ -1941,7 +2169,7 @@
       }
 
       return html`
-        <article class="denom-card ${focusedFieldKey ? 'focused-card' : ''}">
+        <article class="denom-card ${focusedFieldKey && !onCellValue ? 'focused-card' : ''}">
           <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px;">
             <span class="card-price" style="font-family: var(--font-ui); font-size: 18px; font-weight: 700;">$${denom} Ticket</span>
             <div class="card-results" style="display: flex; gap: 8px;">
@@ -1968,7 +2196,7 @@
     }
 
     /* ── Components: History ───────────────────────────────────── */
-    function HistoryView({ history, onCopy, onBackup, onRestore }) {
+    function HistoryView({ history, onCopy, onCopyBack, onDelete, onBackup, onRestore }) {
       const groups = [];
       history.forEach(entry => {
         const group = groups.find(g => g.date === entry.date);
@@ -1998,14 +2226,14 @@
                 <span>${formatDate(group.date)}</span>
                 <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
               </button>
-              ${open ? group.entries.map(entry => html`<${HistoryEntry} key=${entry.id} entry=${entry} onCopy=${onCopy} />`) : null}
+              ${open ? group.entries.map(entry => html`<${HistoryEntry} key=${entry.id} entry=${entry} onCopy=${onCopy} onCopyBack=${onCopyBack} onDelete=${onDelete} />`) : null}
             </section>
           `;
         })}
       `;
     }
 
-    function HistoryEntry({ entry, onCopy }) {
+    function HistoryEntry({ entry, onCopy, onCopyBack, onDelete }) {
       const sales = entry.manualSales ? (parseFloat(entry.manualSales) || 0) : sheetValue(entry.sales, false, true);
       const rows = DENOMS.filter(d => hasNumbers({ [d]: entry.shift[d] }));
       const savedTime = new Date(entry.savedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -2016,7 +2244,6 @@
               <strong>${entry.cashier || 'No cashier name'}</strong>
               <div class="history-hint">Saved ${savedTime}</div>
             </div>
-            <button class="action-btn" onClick=${() => onCopy(entry)}>Copy to Stock</button>
           </div>
           <div class="history-totals">
             <span>Safe count <b>${money(sheetValue(entry.shift))}</b></span>
@@ -2034,6 +2261,11 @@
               </tbody>
             </table>
           ` : null}
+          <div class="history-actions">
+            <button class="action-btn" onClick=${() => onCopy(entry)}>Copy to Stock</button>
+            <button class="action-btn" onClick=${() => onCopyBack(entry)}>Copy to Original Fields</button>
+            <button class="action-btn danger" onClick=${() => onDelete(entry)}>Delete</button>
+          </div>
         </article>
       `;
     }
@@ -2106,7 +2338,7 @@
       single: { widths: [18, 50, 32], input: 9, sum: 10, value: 11 },
     };
 
-    function PhoneTable({ sheet, fields, isFloat, isSales, activeDenom, activeField, totals, onCellTap }) {
+    function PhoneTable({ sheet, fields, isFloat, isSales, activeDenom, activeField, totals, onCellTap, onCellValue }) {
       const isShift = !isFloat && !isSales;
       const cols = isShift ? PHONE_COLS.shift : PHONE_COLS.single;
       const sums = [totals.totalInput1, totals.totalInput2, totals.totalInput3].slice(0, fields.length);
@@ -2136,6 +2368,13 @@
                     ${fields.map(f => {
                       const isActive = activeDenom === d && activeField === f.key;
                       const text = row[f.key] || '0';
+                      if (onCellValue) {
+                        return html`
+                          <td class=${'p-cell' + (row[f.key] ? ' filled' : '') + (isError && f.key === 'sold' ? ' is-error' : '')}>
+                            <${NumBox} className="pill" label=${`${f.label} for $${d}`} value=${row[f.key]} onValue=${v => onCellValue(d, f.key, v)} />
+                          </td>
+                        `;
+                      }
                       return html`
                         <td
                           class=${'p-cell' + (row[f.key] ? ' filled' : '') + (isActive ? ' active' : '') + (isError && f.key === 'sold' ? ' is-error' : '')}
@@ -2162,6 +2401,40 @@
       `;
     }
 
+    // Shift Data's Total and Value in large bold type, for copying into a paper log book
+    function LogBook({ sheet, meta, onClose }) {
+      const dialog = useRef(null);
+      useEffect(() => { dialog.current.showModal(); }, []);
+      let totalCount = 0, totalValue = 0;
+      const rows = DENOMS.map(d => {
+        const r = calcRow(d, sheet[d]);
+        if (r.isError) return html`<tr><td>$${d}</td><td class="is-err">ERR</td><td class="is-err">ERR</td></tr>`;
+        totalCount += r.closing;
+        totalValue += r.value;
+        return html`<tr><td>$${d}</td><td>${r.closing}</td><td>${shortMoney(r.value)}</td></tr>`;
+      });
+      return html`
+        <dialog class="log-book" ref=${dialog} aria-label="Log book" onClose=${onClose}
+          onClick=${e => { if (e.target === dialog.current) dialog.current.close(); }}>
+          <div class="log-head">
+            <h2>Shift Data</h2>
+            <span>${[formatDate(meta.date), meta.cashier].filter(Boolean).join(' · ')}</span>
+          </div>
+          <div class="log-rows">
+            <table>
+              <colgroup><col style="width: 22%" /><col style="width: 32%" /><col style="width: 46%" /></colgroup>
+              <thead><tr><th scope="col">Price</th><th scope="col">Total</th><th scope="col">Value</th></tr></thead>
+              <tbody>
+                ${rows}
+                <tr><td>Total</td><td>${totalCount}</td><td>${shortMoney(totalValue)}</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <button class="action-btn primary log-close" onClick=${() => dialog.current.close()}>Close</button>
+        </dialog>
+      `;
+    }
+
     function Keypad({ onKeyPress, onNext }) {
       return html`
         <div class="keypad-wrapper">
@@ -2173,7 +2446,7 @@
       `;
     }
 
-    function PhoneTop({ activeTab, setActiveTab, meta, setMeta, theme, toggleTheme, viewMode, setViewMode }) {
+    function PhoneTop({ activeTab, setActiveTab, meta, setMeta, theme, toggleTheme, viewMode, setViewMode, keypad, setKeypad }) {
       const [open, setOpen] = useState(false);
       const run = action => () => { setOpen(false); action(); };
       const isHistory = activeTab === 'history';
@@ -2198,6 +2471,7 @@
                 <button class="action-btn" onClick=${run(() => setViewMode(viewMode === 'table' ? 'card' : 'table'))}>${viewMode === 'table' ? 'Card view' : 'Table view'}</button>
               ` : null}
               <button class="action-btn" onClick=${run(toggleTheme)}>${theme === 'dark' ? 'Light theme' : 'Dark theme'}</button>
+              <button class="action-btn wide" onClick=${run(() => setKeypad(keypad === 'app' ? 'phone' : 'app'))}>${keypad === 'app' ? 'Use phone keypad' : 'Show app keypad'}</button>
               ${legalLine}
             </div>
           ` : null}
@@ -2244,6 +2518,8 @@
       const [manualSales, setManualSales] = useState(() => localStorage.getItem(LS_MANUAL_SALES) || '');
  
       const [history, setHistory] = useState(loadHistory);
+      const [keypad, setKeypad] = useState(() => localStorage.getItem(LS_KEYPAD) === 'app' ? 'app' : 'phone');
+      const [logOpen, setLogOpen] = useState(false);
       const [toast, setToast] = useState('');
       const storageWarned = useRef(false);
       const save = (key, value) => {
@@ -2275,6 +2551,7 @@
       useEffect(() => { save(LS_TAB, activeTab); }, [activeTab]);
       useEffect(() => { save(LS_THEME, theme); document.body.className = theme === 'light' ? 'theme-light' : ''; document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme === 'light' ? '#f4f4f5' : '#09090b'); }, [theme]);
       useEffect(() => { save(LS_VIEW, viewMode); }, [viewMode]);
+      useEffect(() => { save(LS_KEYPAD, keypad); }, [keypad]);
       useEffect(() => { save(LS_MANUAL_SALES, manualSales); }, [manualSales]);
 
       // Another tab or the home-screen app changed the data: show it here instead of overwriting it
@@ -2317,6 +2594,12 @@
           }
           return { ...prev, [denom]: { ...row, [activeField]: currentVal } };
         });
+      };
+
+      // A box filled in with the phone's own keypad
+      const setCellValue = (denom, field, value) => {
+        if (!meta.date) setMeta(prev => ({ ...prev, date: prev.date || today() }));
+        setCurrentState(prev => ({ ...prev, [denom]: { stock: '', activated: '', sold: '', ...prev[denom], [field]: value } }));
       };
 
       const focusActiveCell = useRef(false);
@@ -2367,6 +2650,23 @@
         setActiveField(field);
       };
 
+      // Clears only the tab on screen; the other tabs are left alone
+      const handleClearTab = () => {
+        const name = TAB_NAMES[activeTab];
+        const before = currentState, beforeSales = manualSales, reset = setCurrentState;
+        if (!hasNumbers(before) && !(isSales && beforeSales !== '')) {
+          setToast(name + ' is already empty.');
+          return;
+        }
+        if (!confirm(`Clear the numbers on ${name} only?\n\nThe other tabs are not changed. You can undo for a few seconds.`)) return;
+        reset({});
+        if (isSales) setManualSales('');
+        setToast({ text: name + ' cleared.', action: { label: 'Undo', run: () => {
+          reset(before);
+          if (isSales) setManualSales(beforeSales);
+        } } });
+      };
+
       const handleClearAll = () => {
         const hasSheet = [state, floatState, salesState].some(hasNumbers) || manualSales !== '';
         if (!confirm(hasSheet
@@ -2392,8 +2692,11 @@
         // A sheet first saved on an earlier day is saved as a new shift, so that day's entry is never overwritten
         const old = meta.id && history.find(e => e.id === meta.id);
         const newDay = !!old && toISODate(new Date(old.savedAt)) < today();
-        const id = meta.id && !newDay ? meta.id : Date.now().toString(36);
         const date = newDay && (!meta.date || meta.date < today()) ? today() : (meta.date || today());
+        // A shift copied back from History and not changed is the same shift, not a second one
+        const content = e => JSON.stringify([e.date, e.cashier, e.shift, e.float, e.sales, e.manualSales]);
+        const same = !meta.id && history.find(e => content(e) === content({ date, cashier: meta.cashier || '', shift: state, float: floatState, sales: salesState, manualSales }));
+        const id = same ? same.id : (meta.id && !newDay ? meta.id : Date.now().toString(36));
         const entry = {
           id, newDay, savedAt: Date.now(), date, cashier: meta.cashier || '',
           shift: state, float: floatState, sales: salesState, manualSales,
@@ -2449,6 +2752,33 @@
         setActiveDenomIdx(0);
         setActiveField('activated');
         setToast(`Totals from ${from} copied to Stock for ${formatDate(newDate)}.`);
+      };
+
+      // Puts a saved shift back exactly as it was. Saving it after changes adds a new entry, so the original is kept.
+      const copyToFields = source => {
+        const from = formatDate(source.date);
+        if ([state, floatState, salesState].some(hasNumbers) || manualSales !== '') {
+          if (!confirm(`Copy the ${from} shift back into Shift Data, Float Sheet and Daily Sales?\n\nThe numbers on screen are saved to History first, then replaced.`)) return;
+          saveSheet();
+        }
+        setState(source.shift);
+        setFloatState(source.float || {});
+        setSalesState(source.sales || {});
+        setManualSales(source.manualSales || '');
+        setMeta({ ...meta, id: undefined, date: source.date, cashier: source.cashier || '' });
+        setActiveTab('shift');
+        setActiveDenomIdx(0);
+        setActiveField('stock');
+        setToast(`The ${from} shift is back in its original fields.`);
+      };
+
+      const handleDeleteShift = entry => {
+        const name = formatDate(entry.date) + (entry.cashier ? ' (' + entry.cashier + ')' : '');
+        if (!confirm(`Delete the saved shift for ${name}?\n\nYou can undo for a few seconds.`)) return;
+        setHistory(prev => prev.filter(e => e.id !== entry.id));
+        setToast({ text: 'Saved shift deleted.', action: { label: 'Undo', run: () => {
+          setHistory(prev => keepRecent([entry, ...prev.filter(e => e.id !== entry.id)]));
+        } } });
       };
 
       const handleCopyPrevDay = () => {
@@ -2605,6 +2935,19 @@
 
       const isPhone = useMedia(PHONE_QUERY);
       useEffect(() => { document.documentElement.classList.toggle('is-phone', isPhone); }, [isPhone]);
+      const appKeypad = keypad === 'app' && !isHistory;
+      useEffect(() => { document.documentElement.classList.toggle('no-pad', !appKeypad); }, [appKeypad]);
+
+      const actionButtons = html`
+        <div class="report-actions">
+          ${activeTab === 'shift' ? html`<button class="action-btn primary" onClick=${handleCopyPrevDay}>Copy Prev Day</button>` : null}
+          <button class="action-btn" onClick=${handleSave}>Save Shift</button>
+          ${activeTab === 'shift' ? html`<button class="action-btn" onClick=${() => setLogOpen(true)}>Log Book</button>` : null}
+          <button class="action-btn danger" onClick=${handleClearTab}>Reset This Tab</button>
+          <button class="action-btn danger" onClick=${handleClearAll}>Reset All</button>
+        </div>
+      `;
+      const logBook = logOpen ? html`<${LogBook} sheet=${state} meta=${meta} onClose=${() => setLogOpen(false)} />` : null;
 
       const totalBoxes = html`<${TotalBoxes} activeTab=${activeTab} shiftTotal=${shiftTotal} floatTotal=${floatTotal} salesTotal=${salesTotal}
         calculatedSalesTotal=${calculatedSalesTotal} manualSales=${manualSales} setManualSales=${setManualSales} />`;
@@ -2632,31 +2975,29 @@
         const errorNote = errorPrices.length > 0
           ? html`<div class="error-note" role="status">${errorPrices.join(', ')} below zero, not in totals</div>` : null;
         return html`
-          <div class=${'phone' + (isHistory ? ' no-keys' : '')}>
+          <div class=${'phone' + (appKeypad ? '' : ' no-keys')}>
             <${PhoneTop} activeTab=${activeTab} setActiveTab=${setActiveTab} meta=${meta} setMeta=${setMeta}
-              theme=${theme} toggleTheme=${toggleTheme} viewMode=${viewMode} setViewMode=${setViewMode} />
+              theme=${theme} toggleTheme=${toggleTheme} viewMode=${viewMode} setViewMode=${setViewMode} keypad=${keypad} setKeypad=${setKeypad} />
             ${toastView}
             ${movedBanner}
             ${isHistory ? html`
-              <main class="p-history"><${HistoryView} history=${history} onCopy=${entry => copyToStock(entry, false)} onBackup=${handleBackup} onRestore=${handleRestore} /></main>
+              <main class="p-history"><${HistoryView} history=${history} onCopy=${entry => copyToStock(entry, false)} onCopyBack=${copyToFields} onDelete=${handleDeleteShift} onBackup=${handleBackup} onRestore=${handleRestore} /></main>
             ` : html`
               ${printHeader}
               ${totalBoxes}
-              <div class="report-actions">
-                ${activeTab === 'shift' ? html`<button class="action-btn primary" onClick=${handleCopyPrevDay}>Copy Prev Day</button>` : null}
-                <button class="action-btn" onClick=${handleSave}>Save Shift</button>
-                <button class="action-btn danger" onClick=${handleClearAll}>Reset All</button>
-              </div>
+              ${actionButtons}
+              ${logBook}
               ${errorNote}
               ${viewMode === 'table' ? html`
                 <${PhoneTable} sheet=${currentState} fields=${currentFields} isFloat=${isFloat} isSales=${isSales}
-                  activeDenom=${DENOMS[activeDenomIdx]} activeField=${activeField} totals=${totalsRow} onCellTap=${handleCellTap} />
+                  activeDenom=${appKeypad ? DENOMS[activeDenomIdx] : null} activeField=${activeField} totals=${totalsRow}
+                  onCellTap=${handleCellTap} onCellValue=${appKeypad ? null : setCellValue} />
               ` : html`
                 <div class="p-cards"><div class="inv-cards-grid">
                   ${DENOMS.map((d, idx) => html`
                     <${InventoryCard} key=${d} denom=${d} rowState=${currentState[d]} activeField=${activeField}
                       focusedFieldKey=${activeDenomIdx === idx ? activeField : null}
-                      isFloat=${isFloat} isSales=${isSales} fields=${currentFields} onCellTap=${handleCellTap} />
+                      isFloat=${isFloat} isSales=${isSales} fields=${currentFields} onCellTap=${handleCellTap} onCellValue=${appKeypad ? null : setCellValue} />
                   `)}
                 </div></div>
               `}
@@ -2664,7 +3005,7 @@
                 <button class="action-btn" onClick=${handleExport}>Export CSV</button>
                 <button class="action-btn" onClick=${handlePrint}>Print PDF</button>
               </div>
-              <${Keypad} onKeyPress=${onKeypadPress} onNext=${onKeypadNext} />
+              ${appKeypad ? html`<${Keypad} onKeyPress=${onKeypadPress} onNext=${onKeypadNext} />` : null}
             `}
           </div>
         `;
@@ -2676,7 +3017,7 @@
           ${toastView}
           ${movedBanner}
           <main class="container history-page">
-            <${HistoryView} history=${history} onCopy=${entry => copyToStock(entry, false)} onBackup=${handleBackup} onRestore=${handleRestore} />
+            <${HistoryView} history=${history} onCopy=${entry => copyToStock(entry, false)} onCopyBack=${copyToFields} onDelete=${handleDeleteShift} onBackup=${handleBackup} onRestore=${handleRestore} />
             ${legalLine}
           </main>
         `;
@@ -2764,11 +3105,8 @@
 
           <aside class="side" aria-label="Totals and keypad">
             ${totalBoxes}
-            <div class="report-actions">
-              ${activeTab === 'shift' ? html`<button class="action-btn primary" onClick=${handleCopyPrevDay}>Copy Prev Day</button>` : null}
-              <button class="action-btn" onClick=${handleSave}>Save Shift</button>
-              <button class="action-btn danger" onClick=${handleClearAll}>Reset All</button>
-            </div>
+            ${actionButtons}
+            ${logBook}
             <${Keypad} onKeyPress=${onKeypadPress} onNext=${onKeypadNext} />
             <p class="key-hint">You can also type on your keyboard. Enter = Next.</p>
             ${legalLine}

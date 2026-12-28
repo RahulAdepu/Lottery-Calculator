@@ -22,7 +22,10 @@ A modern, mobile-friendly web application for lottery retailers to calculate and
 - **Copy Prev Day**: Saves the shift on screen, then starts the next day with each **Total** as the new **Stock**. Activated, Minus and Daily Sales are cleared; Float is kept.
 - If Stock is empty, Copy Prev Day fills it from the latest saved shift and keeps anything already typed.
 - Rows with an error (below zero) are named and left blank.
-- History is grouped by date. **Copy to Stock** starts from any saved shift.
+- History is grouped by date. Each saved shift has three buttons:
+  - **Copy to Stock**: its Totals become the new Stock
+  - **Copy to Original Fields**: puts every number back where it was, with its date and cashier. Numbers already on screen are saved to History first. Saving after a change adds a new entry, so the original is kept.
+  - **Delete**: removes it, with **Undo** for 10 seconds
 - Shifts are removed 7 days after they were last saved. They are stored only in that browser on that device.
 - Saving a sheet that was first saved on an earlier day saves it as a new shift, so the earlier day is never overwritten.
 - **Back up / Restore** (History tab): downloads all data as a `.json` file and brings it back on any device. Restore adds the saved shifts; if the screen already has numbers, the backup's open sheet is added to History instead of replacing them.
@@ -31,8 +34,10 @@ A modern, mobile-friendly web application for lottery retailers to calculate and
 ### 📱 Responsive Design
 - **Computer** (840px and wider): One centred page, up to 1,080px wide. The table is on the left; the totals, buttons and keypad stay in view on the right.
 - **Tablet and narrow windows**: The phone view, centred.
-- **Phone**: The page scrolls under pinned tabs and a floating keypad. Column headings stay in view, and the active box slides clear of the keypad. Sideways, the keypad floats on the right.
-- **Phone menu (☰)**: Date, cashier, card view and theme.
+- **Phone**: The page scrolls under pinned tabs, and column headings stay in view. Tapping a box opens the phone's own number keypad on every tab.
+- **App keypad (optional)**: **☰ → Show app keypad** pins the app's own keypad to the bottom of the screen (on the right when sideways); **Use phone keypad** turns it off. The choice is remembered.
+- **Phone menu (☰)**: Date, cashier, card view, theme and keypad.
+- **Log Book** (Shift Data): shows each price's Total and Value in large bold type, for copying into a paper log book. **Close** returns to the sheet.
 - Virtual numeric keypad optimized for data entry
 - Smooth transitions between denominations
 
@@ -110,6 +115,7 @@ The application uses these localStorage keys:
 - `lotto_v2_viewMode`: Currently active view mode
 - `lotto_v2_manual_sales`: Typed-in sales total
 - `lotto_v2_theme`: Dark or light theme
+- `lotto_v2_keypad`: `app` when the app's own keypad is used on phones
 
 **Note**: Clearing browser data or localStorage will reset all entries.
 
@@ -119,6 +125,7 @@ The application uses these localStorage keys:
 - **CLR** (keyboard: Delete): Clear current field
 - **DEL** (keyboard: Backspace): Delete last digit
 - **Next** (keyboard: Enter): Move to next field or denomination
+- **Reset This Tab**: Clears only the tab on screen, with **Undo** for 10 seconds. It is not saved to History first.
 - **Reset All**: Clears the numbers on all three tabs; date and cashier are kept. The sheet is saved to History first, and **Undo** brings it back for 10 seconds.
 - Each box takes up to 4 digits; a leading 0 is dropped
 - **Direct Click**: Click any cell to select it
