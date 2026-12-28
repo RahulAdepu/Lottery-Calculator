@@ -34,7 +34,7 @@ A modern, mobile-friendly web application for lottery retailers to calculate and
 ### 📱 Responsive Design
 - **Computer** (840px and wider): One centred page, up to 1,080px wide. The table is on the left; the totals, buttons and keypad stay in view on the right.
 - **Tablet and narrow windows**: The phone view, centred.
-- **Phone**: The page scrolls under pinned tabs, and column headings stay in view. The app's own number keypad is pinned to the bottom (on the right when sideways) and is used on every tab, including Total Sales, where **clr** becomes a decimal point.
+- **Phone**: The page scrolls under pinned tabs, and column headings stay in view. The app's own number keypad fills a little under half the screen (on the right when sideways) and is used on every tab, including Total Sales, where **clr** becomes a decimal point.
 - **Phone keypad (optional)**: Off by default. The **Use phone keypad** bar at the bottom of the screen (also in ☰) switches to the phone's own keypad; **Show app keypad** switches back. The choice is remembered.
 - **Animations**: Short fades and slides, switched off when the device asks for reduced motion.
 - **Phone menu (☰)**: Date, cashier, card view, theme and keypad.

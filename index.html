@@ -1163,8 +1163,9 @@
       from { opacity: 0; transform: translateY(-8px); }
     }
 
+    /* The keys and the bar on top of them travel the same distance, so no gap opens */
     @keyframes keypad-in {
-      from { transform: translateY(100%); }
+      from { transform: translateY(var(--keypad)); }
     }
 
     @media screen and (prefers-reduced-motion: no-preference) {
@@ -1182,11 +1183,9 @@
       .p-menu {
         animation: drop-in 0.16s ease-out;
       }
-      .phone .keypad-wrapper {
+      .phone .keypad-wrapper,
+      .phone:not(.no-keys) .key-switch {
         animation: keypad-in 0.22s ease-out;
-      }
-      .key-switch {
-        transition: bottom 0.22s ease-out;
       }
       .action-btn:active,
       .key-switch:active svg {
@@ -1210,13 +1209,14 @@
        svh keeps the keys steady while the browser's bars slide away.
     ============================================================ */
     html.is-phone {
-      --key: 42px;
-      --key: clamp(37px, 5.2svh, 46px);
+      /* Keys about 1cm tall, so the keypad and its bar take a little under half the screen */
+      --key: 60px;
+      --key: clamp(48px, calc((46svh - 53px) / 4), 84px);
       /* The keys may dip into part of the iPhone home-bar area, so they sit lower */
       --under: max(5px, calc(env(safe-area-inset-bottom) - 14px));
-      --keypad: calc(4 * var(--key) + 22px + var(--under));
+      --keypad: calc(4 * var(--key) + 25px + var(--under));
       --topbar: calc(44px + env(safe-area-inset-top));
-      --switch: 34px; /* the bar that turns the app keypad on and off */
+      --switch: 26px; /* the bar that turns the app keypad on and off */
       height: auto;
       scroll-padding: calc(var(--topbar) + 36px) 0 calc(var(--keypad) + var(--switch) + 8px);
     }
@@ -1224,7 +1224,7 @@
     /* The phone's own keypad is used, so only the switch is pinned */
     html.is-phone.no-pad {
       --keypad: 0px;
-      --switch: calc(38px + var(--under));
+      --switch: calc(30px + var(--under));
     }
 
     html.is-phone body {
@@ -1639,7 +1639,7 @@
       right: 0;
       z-index: 100;
       grid-auto-rows: var(--key);
-      gap: 5px;
+      gap: 6px;
       padding: 7px 8px var(--under);
       border-width: 0;
       border-radius: 0;
@@ -1655,17 +1655,17 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 5px;
       height: var(--switch);
       padding: 0;
       border: 1px solid var(--border-md);
       border-width: 1px 0 0;
       border-radius: 16px 16px 0 0;
       background: var(--card);
-      color: var(--text);
+      color: var(--muted);
       font: inherit;
-      font-size: 14px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 500;
       box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.14);
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
@@ -1701,26 +1701,26 @@
     }
 
     .key-switch svg {
-      width: 18px;
-      height: 18px;
+      width: 14px;
+      height: 14px;
     }
 
     .phone .key-btn {
       height: auto;
       padding: 0;
       font-family: var(--font-num);
-      font-size: 22px;
+      font-size: 30px;
       -webkit-tap-highlight-color: transparent;
     }
 
     .phone .key-btn.word {
       color: var(--muted);
-      font-size: 15px;
+      font-size: 17px;
       text-transform: uppercase;
     }
 
     .phone .key-btn.next-btn {
-      font-size: 17px;
+      font-size: 21px;
       font-weight: 700;
     }
 
@@ -1729,20 +1729,22 @@
       z-index: 125;
     }
 
-    /* Very short phones: two rows of keys leave more room for the table */
+    /* Very short phones: three rows of keys leave more room for the table */
     @media (max-height: 540px) and (orientation: portrait) {
       html.is-phone {
-        --keypad: calc(2 * var(--key) + 12px + var(--under));
+        --key: clamp(48px, calc((46svh - 47px) / 3), 60px);
+        --keypad: calc(3 * var(--key) + 19px + var(--under));
       }
       .phone .keypad-wrapper {
-        grid-template-columns: repeat(7, 1fr);
+        grid-template-columns: repeat(5, 1fr);
         grid-template-areas:
-          "k1 k2 k3 k4 k5 del next"
-          "k6 k7 k8 k9 k0 clr next";
+          "k1 k2 k3 del next"
+          "k4 k5 k6 clr next"
+          "k7 k8 k9 k0 next";
       }
       .phone .key-btn.word,
       .phone .key-btn.next-btn {
-        font-size: 13px;
+        font-size: 15px;
       }
     }
 
@@ -1918,7 +1920,7 @@
 
   <script type="module">
     const { h, render } = window.preact;
-    const { useState, useEffect, useMemo, useRef } = window.preactHooks;
+    const { useState, useEffect, useLayoutEffect, useMemo, useRef } = window.preactHooks;
     const htm = window.htm;
 
     const html = htm.bind(h);
@@ -2769,7 +2771,7 @@
         if (salesActive) {
           setSalesTyping(false);
           setActiveDenomIdx(0);
-          focusActiveCell.current = true;
+          focusActiveCell.current = isPhone ? 'center' : 'nearest';
           return;
         }
         const fieldIdx = currentFields.findIndex(f => f.key === activeField);
@@ -2779,17 +2781,18 @@
           setActiveField(currentFields[0].key);
           setActiveDenomIdx((activeDenomIdx + 1) % DENOMS.length);
         }
-        focusActiveCell.current = true;
+        focusActiveCell.current = isPhone ? 'center' : 'nearest';
       };
 
-      // After "Next", keep focus on the active cell and in view above the keypad
+      // After "Next", keep focus on the active cell. On a phone it sits mid-screen, so the following row shows too
       useEffect(() => {
-        if (!focusActiveCell.current) return;
+        const block = focusActiveCell.current;
+        if (!block) return;
         focusActiveCell.current = false;
         const cell = document.querySelector('.cell-input.active, .p-cell.active, .card-field.active');
         if (!cell) return;
         cell.focus({ preventScroll: true });
-        cell.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: isPhone ? 'smooth' : 'auto' });
+        cell.scrollIntoView({ block, inline: 'nearest', behavior: isPhone ? 'smooth' : 'auto' });
       }, [activeDenomIdx, activeField, salesActive]);
 
       // Physical keyboard: digits, Backspace, Delete (clear) and Enter (next)
@@ -2813,7 +2816,7 @@
 
       const handleCellTap = (denom, field) => {
         // On a phone, a half-hidden row slides into view when tapped
-        focusActiveCell.current = isPhone;
+        focusActiveCell.current = isPhone && 'nearest';
         setSalesTyping(false);
         setActiveDenomIdx(DENOMS.indexOf(denom));
         setActiveField(field);
@@ -3103,7 +3106,7 @@
       const handlePrint = () => setTimeout(() => window.print(), 50);
 
       useEffect(() => { document.documentElement.classList.toggle('is-phone', isPhone); }, [isPhone]);
-      useEffect(() => { document.documentElement.classList.toggle('no-pad', !appKeypad); }, [appKeypad]);
+      useLayoutEffect(() => { document.documentElement.classList.toggle('no-pad', !appKeypad); }, [appKeypad]);
 
       const actionButtons = html`
         <div class="report-actions">
